@@ -5,6 +5,16 @@ export type TileType = 0 | 1 | 2 | 3;
 
 export type PlayMode = 'play' | 'dying' | 'clear' | 'gameover' | 'win';
 
+export type DeathReason =
+  | 'pit'
+  | 'chaser'
+  | 'crab'
+  | 'urchin'
+  | 'jelly'
+  | 'eel'
+  | 'boss'
+  | null;
+
 export type EngineEventType =
   | 'jump'
   | 'swim'
@@ -208,6 +218,8 @@ export interface GameState {
   lvTime: number;
   lives: number;
   hearts: number;
+  deathReason: DeathReason;
+  hasCheckpoint: boolean;
   pearlsLevel: number;
   pearlsTotal: number;
   camX: number;

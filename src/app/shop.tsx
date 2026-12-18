@@ -1,15 +1,13 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { PLAYABLE_CHARACTERS } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
-import { safeBack } from '@/utils/navigation';
 
 export default function ShopScreen() {
-  const router = useRouter();
   const pearls = useGameStore((s) => s.pearls);
   const ownedIds = useGameStore((s) => s.ownedIds);
   const selectedId = useGameStore((s) => s.selectedId);
@@ -31,13 +29,10 @@ export default function ShopScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <OceanBackdrop />
-      <View style={styles.header}>
-        <Pressable style={styles.back} onPress={() => safeBack(router)}>
-          <Text style={styles.backText}>BACK</Text>
-        </Pressable>
-        <Text style={styles.title}>MARLO&apos;S HERO SHOP</Text>
-        <Text style={styles.pearls}>Pearls: {pearls}</Text>
-      </View>
+      <ScreenHeader
+        title="MARLO'S HERO SHOP"
+        right={<Text style={styles.pearls}>Pearls: {pearls}</Text>}
+      />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
         {PLAYABLE_CHARACTERS.map((ch) => {

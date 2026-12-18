@@ -24,8 +24,7 @@ export function stepChaser(state: GameState, events: EngineEvent[]): void {
     }
     state.chaser.x += v;
     if (p.x < state.chaser.x - 2 && state.mode === 'play') {
-      state.hearts = 0;
-      loseLife(state, events);
+      loseLife(state, events, 'chaser');
     }
   }
 }

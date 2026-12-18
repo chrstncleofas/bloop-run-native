@@ -1,15 +1,17 @@
 import { INVULN_HURT, INVULN_SHIELD_POP, STUN_HURT } from '@/content/tuning';
 import { rectsOverlap } from '@/engine/physics';
-import type { EngineEvent, GameInput, GameState } from '@/engine/types';
+import type { DeathReason, EngineEvent, GameInput, GameState } from '@/engine/types';
 
 export function addPopup(state: GameState, x: number, y: number, txt: string, col = '#ffffff'): void {
   if (state.pops.length >= 24) state.pops.shift();
   state.pops.push({ x, y, txt, t: 0, col });
 }
 
-export function loseLife(state: GameState, events: EngineEvent[]): void {
+export function loseLife(state: GameState, events: EngineEvent[], reason: DeathReason = 'pit'): void {
   if (state.mode !== 'play') return;
-  state.lives--;
+  state.hearts = 0;
+  state.lives = 0;
+  state.deathReason = reason;
   state.mode = 'dying';
   state.modeSteps = 0;
   state.player.vy = -9;
@@ -22,7 +24,8 @@ export function hurtPlayer(
   state: GameState,
   fromX: number,
   events: EngineEvent[],
-  spawnParticle: (x: number, y: number, kind: 'bubble' | 'spark' | 'puff', col: string, count: number) => void
+  spawnParticle: (x: number, y: number, kind: 'bubble' | 'spark' | 'puff', col: string, count: number) => void,
+  reason: DeathReason = 'crab'
 ): void {
   const p = state.player;
   if (p.inv > 0 || state.mode !== 'play') return;
@@ -47,7 +50,7 @@ export function hurtPlayer(
   p.vx = p.x + p.w / 2 < fromX ? -4 : 4;
 
   if (state.hearts <= 0) {
-    loseLife(state, events);
+    loseLife(state, events, reason);
   }
 }
 
@@ -86,7 +89,7 @@ export function stepEnemies(
         spawnParticle(c.x + 14, c.y + 10, 'spark', '#ff6a4d', 8);
         addPopup(state, c.x, c.y - 6, 'STOMP!', '#ffe033');
       } else {
-        hurtPlayer(state, c.x + c.w / 2, events, spawnParticle);
+        hurtPlayer(state, c.x + c.w / 2, events, spawnParticle, 'crab');
       }
     }
   }
@@ -95,7 +98,7 @@ export function stepEnemies(
   for (let i = 0; i < lv.urchins.length; i++) {
     const u = lv.urchins[i];
     if (state.mode === 'play' && rectsOverlap(p, u, 5)) {
-      hurtPlayer(state, u.x + u.w / 2, events, spawnParticle);
+      hurtPlayer(state, u.x + u.w / 2, events, spawnParticle, 'urchin');
     }
   }
 
@@ -104,7 +107,7 @@ export function stepEnemies(
     const j = lv.jellies[i];
     j.y = j.y0 + Math.sin(state.tick * j.spd + j.ph) * j.amp;
     if (state.mode === 'play' && rectsOverlap(p, j, 5)) {
-      hurtPlayer(state, j.x + j.w / 2, events, spawnParticle);
+      hurtPlayer(state, j.x + j.w / 2, events, spawnParticle, 'jelly');
     }
   }
 
@@ -143,7 +146,7 @@ export function stepEnemies(
     }
 
     if (state.mode === 'play' && rectsOverlap(p, e, 4)) {
-      hurtPlayer(state, e.x + e.w / 2, events, spawnParticle);
+      hurtPlayer(state, e.x + e.w / 2, events, spawnParticle, 'eel');
     }
   }
 }

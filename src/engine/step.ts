@@ -31,8 +31,10 @@ export function createGameState(
     modeSteps: 0,
     tick: 0,
     lvTime: 0,
-    lives: 3,
+    lives: 1,
     hearts: 3,
+    deathReason: null,
+    hasCheckpoint: false,
     pearlsLevel: 0,
     pearlsTotal: 0,
     camX: 0,
@@ -64,6 +66,8 @@ export function respawnAtCheckpoint(state: GameState): void {
 
   state.player = createPlayer(state.checkpoint, state.perk);
   state.hearts = 3;
+  state.lives = 1;
+  state.deathReason = null;
   state.chaser.x = state.checkpoint.x - 480;
   state.chaser.v = state.level.cfg.chaseSpeed;
   state.lvTime = Math.max(0, state.level.cfg.chaseDelay - 60);
@@ -129,13 +133,9 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     state.player.vy += GRAVITY;
     state.player.y += state.player.vy;
     state.player.anim += 0.3;
-    if (state.modeSteps > 75) {
-      if (state.lives <= 0) {
-        state.mode = 'gameover';
-        state.modeSteps = 0;
-      } else {
-        respawnAtCheckpoint(state);
-      }
+    if (state.modeSteps > 55) {
+      state.mode = 'gameover';
+      state.modeSteps = 0;
     }
     return;
   }
@@ -156,7 +156,9 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     events,
     () => {
       if (state.mode !== 'play') return;
-      state.lives--;
+      state.hearts = 0;
+      state.lives = 0;
+      state.deathReason = 'pit';
       state.mode = 'dying';
       state.modeSteps = 0;
       p.vy = -9;
@@ -212,6 +214,7 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     const cp = state.level.checkpoints[i];
     if (!cp.on && p.x > cp.x) {
       cp.on = true;
+      state.hasCheckpoint = true;
       state.checkpoint = { x: cp.x, y: cp.y - 30 };
       events.push({ type: 'checkpoint', x: cp.x, y: cp.y - 40 });
       addPopup(state, cp.x - 30, cp.y - 90, 'CHECKPOINT!', '#7dffe8');

@@ -19,8 +19,8 @@ import { playEngineEvents } from '@/audio/soundManager';
 import { getCharacterById } from '@/content/characters';
 import { VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
 import { buildLevel } from '@/engine/levelGen';
-import { createGameState, stepGame } from '@/engine/step';
-import type { GameInput, PlayMode } from '@/engine/types';
+import { createGameState, respawnAtCheckpoint, stepGame } from '@/engine/step';
+import type { DeathReason, GameInput, PlayMode } from '@/engine/types';
 import { TouchControls } from '@/input/TouchControls';
 import { renderGamePicture } from '@/render/gameRenderer';
 import { useGameStore } from '@/store/useGameStore';
@@ -28,13 +28,36 @@ import { safeBack } from '@/utils/navigation';
 
 interface HudSnapshot {
   hearts: number;
-  lives: number;
   pearls: number;
   mode: PlayMode;
   progress: number;
   bossActive: boolean;
   bossHp: number;
   banner: string | null;
+  deathReason: DeathReason;
+  hasCheckpoint: boolean;
+  clearSeconds: number;
+}
+
+function formatDeathReason(reason: DeathReason): string {
+  switch (reason) {
+    case 'chaser':
+      return 'Caught by Gloom Maw! Keep moving ahead of the shadow.';
+    case 'pit':
+      return 'Fell into an abyssal trench! Time your jump at the edge.';
+    case 'crab':
+      return 'Pinched by a Snapper Crab! Jump on top to stomp it.';
+    case 'urchin':
+      return 'Poked by a Spiky Urchin! Leap over purple spines.';
+    case 'jelly':
+      return 'Stung by a Drift Jelly! Wait for its bobbing pattern.';
+    case 'eel':
+      return 'Zapped by a Darting Eel! Watch for its yellow flash.';
+    case 'boss':
+      return 'Smacked by King Claw! Use the side ledges to stomp his crown.';
+    default:
+      return 'Try again!';
+  }
 }
 
 export interface GameViewProps {
@@ -88,14 +111,21 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
   const [hud, setHud] = useState<HudSnapshot>({
     hearts: 3,
-    lives: 3,
     pearls: 0,
     mode: 'play',
     progress: 0,
     bossActive: false,
     bossHp: 3,
     banner: `STAGE ${levelIndex + 1}: ${buildLevel(levelIndex).cfg.name.toUpperCase()}`,
+    deathReason: null,
+    hasCheckpoint: false,
+    clearSeconds: 0,
   });
+
+  const showKeyboardHint =
+    Platform.OS === 'web' &&
+    typeof window !== 'undefined' &&
+    !('ontouchstart' in window || navigator.maxTouchPoints > 0);
 
   const emptyPicture = useMemo(() => {
     const rec = Skia.PictureRecorder();
@@ -212,28 +242,33 @@ export default function GameView({ levelIndex }: GameViewProps) {
           banner = 'KING CLAW! STOMP HIS CROWN 3 TIMES!';
         }
 
+        const clearSec = Math.max(1, Math.round(state.lvTime / 60));
+
         setHud((prev) => {
           if (
             prev.hearts === state.hearts &&
-            prev.lives === state.lives &&
             prev.pearls === state.pearlsLevel &&
             prev.mode === state.mode &&
             prev.progress === pct &&
             prev.bossActive === bActive &&
             prev.bossHp === bHp &&
-            prev.banner === banner
+            prev.banner === banner &&
+            prev.deathReason === state.deathReason &&
+            prev.hasCheckpoint === state.hasCheckpoint
           ) {
             return prev;
           }
           return {
             hearts: state.hearts,
-            lives: state.lives,
             pearls: state.pearlsLevel,
             mode: state.mode,
             progress: pct,
             bossActive: bActive,
             bossHp: bHp,
             banner,
+            deathReason: state.deathReason,
+            hasCheckpoint: state.hasCheckpoint,
+            clearSeconds: clearSec,
           };
         });
       }
@@ -284,10 +319,6 @@ export default function GameView({ levelIndex }: GameViewProps) {
             </Text>
           </View>
           <View style={styles.hudPill}>
-            <Text style={styles.hudLabel}>LIVES</Text>
-            <Text style={styles.hudVal}>{hud.lives}</Text>
-          </View>
-          <View style={styles.hudPill}>
             <Text style={styles.hudLabel}>PEARLS</Text>
             <Text style={styles.hudGold}>{hud.pearls}</Text>
           </View>
@@ -336,9 +367,11 @@ export default function GameView({ levelIndex }: GameViewProps) {
       {paused && (
         <View style={styles.modal}>
           <Text style={styles.modalTitle}>PAUSED</Text>
-          <Text style={styles.controlsHint}>
-            Move: Arrow Keys / A, D   •   Jump / Swim: Space / W   •   Pause: P
-          </Text>
+          {showKeyboardHint && (
+            <Text style={styles.controlsHint}>
+              Move: Arrow Keys / A, D   •   Jump / Swim: Space / W   •   Pause: P
+            </Text>
+          )}
           <View style={styles.modalRow}>
             <Pressable style={styles.modalBtn} onPress={() => setPaused(false)}>
               <Text style={styles.modalBtnText}>RESUME</Text>
@@ -354,13 +387,15 @@ export default function GameView({ levelIndex }: GameViewProps) {
                 );
                 setHud({
                   hearts: 3,
-                  lives: 3,
                   pearls: 0,
                   mode: 'play',
                   progress: 0,
                   bossActive: false,
                   bossHp: 3,
                   banner: `STAGE ${levelIndex + 1}: ${gameStateRef.current.level.cfg.name.toUpperCase()}`,
+                  deathReason: null,
+                  hasCheckpoint: false,
+                  clearSeconds: 0,
                 });
                 setPaused(false);
               }}
@@ -379,7 +414,9 @@ export default function GameView({ levelIndex }: GameViewProps) {
           <Text style={styles.modalTitle}>
             {levelIndex >= 2 ? 'YOU SAVED TIDEWICK!' : 'STAGE CLEAR!'}
           </Text>
-          <Text style={styles.modalSub}>Pearls collected: {hud.pearls}</Text>
+          <Text style={styles.modalSub}>
+            Progress: 100%   •   Pearls: {hud.pearls}   •   Time: {hud.clearSeconds}s
+          </Text>
           <View style={styles.modalRow}>
             {levelIndex < 2 && (
               <Pressable
@@ -400,11 +437,30 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
       {hud.mode === 'gameover' && (
         <View style={styles.modal}>
-          <Text style={styles.modalTitle}>CAUGHT!</Text>
-          <Text style={styles.modalSub}>Out of lives</Text>
+          <Text style={styles.modalTitle}>WIPEOUT!</Text>
+          <Text style={styles.modalReason}>{formatDeathReason(hud.deathReason)}</Text>
+          <Text style={styles.modalSub}>
+            Progress: {hud.progress}%   •   Pearls: {hud.pearls}
+          </Text>
           <View style={styles.modalRow}>
+            {hud.hasCheckpoint && (
+              <Pressable
+                style={styles.modalBtn}
+                onPress={() => {
+                  respawnAtCheckpoint(gameStateRef.current);
+                  setHud((prev) => ({
+                    ...prev,
+                    hearts: 3,
+                    mode: 'play',
+                    deathReason: null,
+                  }));
+                }}
+              >
+                <Text style={styles.modalBtnText}>RETRY CHECKPOINT</Text>
+              </Pressable>
+            )}
             <Pressable
-              style={styles.modalBtn}
+              style={hud.hasCheckpoint ? styles.modalBtnAlt : styles.modalBtn}
               onPress={() => {
                 savedClearRef.current = false;
                 gameStateRef.current = createGameState(
@@ -414,17 +470,19 @@ export default function GameView({ levelIndex }: GameViewProps) {
                 );
                 setHud({
                   hearts: 3,
-                  lives: 3,
                   pearls: 0,
                   mode: 'play',
                   progress: 0,
                   bossActive: false,
                   bossHp: 3,
                   banner: `STAGE ${levelIndex + 1}: ${gameStateRef.current.level.cfg.name.toUpperCase()}`,
+                  deathReason: null,
+                  hasCheckpoint: false,
+                  clearSeconds: 0,
                 });
               }}
             >
-              <Text style={styles.modalBtnText}>TRY AGAIN</Text>
+              <Text style={styles.modalBtnText}>RESTART STAGE</Text>
             </Pressable>
             <Pressable style={styles.modalBtnSecondary} onPress={() => safeBack(router)}>
               <Text style={styles.modalBtnText}>QUIT</Text>
@@ -524,11 +582,12 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   modalTitle: { color: '#ffe033', fontSize: 36, fontWeight: '900' },
-  modalSub: { color: '#cfefff', fontSize: 18, fontWeight: '700' },
-  modalRow: { flexDirection: 'row', gap: 14 },
-  modalBtn: { backgroundColor: '#16a34a', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
-  modalBtnAlt: { backgroundColor: '#2563eb', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
-  modalBtnSecondary: { backgroundColor: '#ff6a4d', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
+  modalSub: { color: '#cfefff', fontSize: 16, fontWeight: '800', textAlign: 'center' },
+  modalReason: { color: '#ffd1d9', fontSize: 15, fontWeight: '700', textAlign: 'center', maxWidth: 460 },
+  modalRow: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', justifyContent: 'center' },
+  modalBtn: { minHeight: 48, backgroundColor: '#16a34a', paddingHorizontal: 22, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },
+  modalBtnAlt: { minHeight: 48, backgroundColor: '#2563eb', paddingHorizontal: 22, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },
+  modalBtnSecondary: { minHeight: 48, backgroundColor: '#ff6a4d', paddingHorizontal: 22, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },
   modalBtnText: { color: '#ffffff', fontWeight: '900', fontSize: 16 },
   controlsHint: { color: '#9fc6e0', fontSize: 13, fontWeight: '700', textAlign: 'center' },
 });

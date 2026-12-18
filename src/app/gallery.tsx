@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import {
   ENEMY_GALLERY,
   FRIEND_CHARACTERS,
@@ -10,7 +10,6 @@ import {
   type CharacterFeature,
 } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
-import { safeBack } from '@/utils/navigation';
 
 interface GalleryItem {
   id: string;
@@ -24,7 +23,6 @@ interface GalleryItem {
 }
 
 export default function GalleryScreen() {
-  const router = useRouter();
   const metIds = useGameStore((s) => s.metIds);
   const ownedIds = useGameStore((s) => s.ownedIds);
 
@@ -49,15 +47,15 @@ export default function GalleryScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <OceanBackdrop />
-      <View style={styles.header}>
-        <Pressable style={styles.back} onPress={() => safeBack(router)}>
-          <Text style={styles.backText}>BACK</Text>
-        </Pressable>
-        <Text style={styles.title}>OCEAN CAST GALLERY</Text>
-        <Text style={styles.count}>
-          {items.filter((i) => metIds.includes(i.id) || ownedIds.includes(i.id)).length}/{items.length} MET
-        </Text>
-      </View>
+      <ScreenHeader
+        title="OCEAN CAST GALLERY"
+        right={
+          <Text style={styles.count}>
+            {items.filter((i) => metIds.includes(i.id) || ownedIds.includes(i.id)).length}/
+            {items.length} MET
+          </Text>
+        }
+      />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
         {items.map((item) => {

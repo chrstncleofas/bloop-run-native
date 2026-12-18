@@ -97,7 +97,7 @@ export function stepBoss(
         addPopup(state, b.x, b.y - 10, `${b.hp} LEFT!`, '#ff9a8a');
       }
     } else {
-      hurtPlayer(state, b.x + b.w / 2, events, spawnParticle);
+      hurtPlayer(state, b.x + b.w / 2, events, spawnParticle, 'boss');
     }
   }
 }

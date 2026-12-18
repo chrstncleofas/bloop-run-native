@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -20,6 +20,8 @@ export default function RootLayout() {
   const hydrate = useGameStore((s) => s.hydrate);
   const soundEnabled = useGameStore((s) => s.settings.soundEnabled);
   const hydrated = useGameStore((s) => s.hydrated);
+  const pathname = usePathname();
+  const bgmTrack = pathname.startsWith('/game') ? 'game' : 'menu';
   const [waited, setWaited] = useState(false);
 
   useEffect(() => {
@@ -33,12 +35,12 @@ export default function RootLayout() {
   }, [hydrate]);
 
   useEffect(() => {
-    syncBackgroundMusic(soundEnabled);
+    syncBackgroundMusic(soundEnabled, bgmTrack);
     const sub = AppState.addEventListener('change', (nextState) => {
-      syncBackgroundMusic(nextState === 'active' && soundEnabled);
+      syncBackgroundMusic(nextState === 'active' && soundEnabled, bgmTrack);
     });
     return () => sub.remove();
-  }, [soundEnabled]);
+  }, [soundEnabled, bgmTrack]);
 
   return (
     <GestureHandlerRootView style={styles.root}>

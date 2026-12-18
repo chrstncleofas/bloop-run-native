@@ -59,12 +59,18 @@ const SOUND_SOURCES: Record<SoundKey, number> = {
   hurt_krabs: require('../../assets/audio/hurt_krabs.wav'),
 };
 
-const BGM_SOURCE = require('../../assets/audio/bgm_bikini.wav');
+const BGM_SOURCES = {
+  menu: require('../../assets/audio/bgm_menu.mp3'),
+  game: require('../../assets/audio/bgm_game.mp3'),
+} as const;
+
+export type BgmTrack = keyof typeof BGM_SOURCES;
 
 const CHAR_IDS = new Set(['spongebob', 'patrick', 'sandy', 'squidward', 'krabs']);
 const players: Partial<Record<SoundKey, AudioPlayer>> = {};
 const capTimers: Partial<Record<SoundKey, ReturnType<typeof setTimeout>>> = {};
-let bgmPlayer: AudioPlayer | null = null;
+const bgmPlayers: Partial<Record<BgmTrack, AudioPlayer>> = {};
+let activeBgmTrack: BgmTrack = 'menu';
 let lastInGameCheerMs = 0;
 
 function getPlayer(key: SoundKey): AudioPlayer | null {
@@ -160,17 +166,34 @@ export function preloadAudio(characterId = 'spongebob'): void {
   }
 }
 
-export function syncBackgroundMusic(enabled: boolean): void {
+function getBgmPlayer(track: BgmTrack): AudioPlayer | null {
+  if (bgmPlayers[track]) return bgmPlayers[track] ?? null;
   try {
-    if (!bgmPlayer) {
-      bgmPlayer = createAudioPlayer(BGM_SOURCE);
-      bgmPlayer.loop = true;
-      bgmPlayer.volume = 0.24;
+    const p = createAudioPlayer(BGM_SOURCES[track]);
+    p.loop = true;
+    p.volume = track === 'menu' ? 0.28 : 0.24;
+    bgmPlayers[track] = p;
+    return p;
+  } catch {
+    return null;
+  }
+}
+
+export function syncBackgroundMusic(enabled: boolean, track?: BgmTrack): void {
+  if (track) activeBgmTrack = track;
+  try {
+    for (const k of ['menu', 'game'] as BgmTrack[]) {
+      const p = bgmPlayers[k];
+      if (k !== activeBgmTrack && p?.playing) {
+        p.pause();
+      }
     }
+    const target = getBgmPlayer(activeBgmTrack);
+    if (!target) return;
     if (enabled) {
-      if (!bgmPlayer.playing) bgmPlayer.play();
-    } else if (bgmPlayer.playing) {
-      bgmPlayer.pause();
+      if (!target.playing) target.play();
+    } else if (target.playing) {
+      target.pause();
     }
   } catch {
     // Ignore BGM playback errors (e.g., browser autoplay policy before gesture)

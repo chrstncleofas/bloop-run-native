@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { PLAYABLE_CHARACTERS } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
+import { safeBack } from '@/utils/navigation';
 
 export default function ShopScreen() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function ShopScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.back} onPress={() => router.back()}>
+        <Pressable style={styles.back} onPress={() => safeBack(router)}>
           <Text style={styles.backText}>BACK</Text>
         </Pressable>
         <Text style={styles.title}>KRUSTY KRAB SHOP</Text>

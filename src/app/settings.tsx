@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameStore } from '@/store/useGameStore';
+import { safeBack } from '@/utils/navigation';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function SettingsScreen() {
       </View>
 
       <View style={styles.footer}>
-        <Pressable style={styles.back} onPress={() => router.back()}>
+        <Pressable style={styles.back} onPress={() => safeBack(router)}>
           <Text style={styles.backText}>BACK</Text>
         </Pressable>
 

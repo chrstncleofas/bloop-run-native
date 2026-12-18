@@ -23,6 +23,7 @@ import type { GameInput, PlayMode } from '@/engine/types';
 import { TouchControls } from '@/input/TouchControls';
 import { renderGamePicture } from '@/render/gameRenderer';
 import { useGameStore } from '@/store/useGameStore';
+import { safeBack } from '@/utils/navigation';
 
 interface HudSnapshot {
   hearts: number;
@@ -329,11 +330,38 @@ export default function GameView({ levelIndex }: GameViewProps) {
       {paused && (
         <View style={styles.modal}>
           <Text style={styles.modalTitle}>PAUSED</Text>
+          <Text style={styles.controlsHint}>
+            Move: Arrow Keys / A, D   •   Jump / Swim: Space / W   •   Pause: P
+          </Text>
           <View style={styles.modalRow}>
             <Pressable style={styles.modalBtn} onPress={() => setPaused(false)}>
               <Text style={styles.modalBtnText}>RESUME</Text>
             </Pressable>
-            <Pressable style={styles.modalBtnSecondary} onPress={() => router.back()}>
+            <Pressable
+              style={styles.modalBtnAlt}
+              onPress={() => {
+                savedClearRef.current = false;
+                gameStateRef.current = createGameState(
+                  buildLevel(levelIndex),
+                  levelIndex,
+                  selectedChar.perk
+                );
+                setHud({
+                  hearts: 3,
+                  lives: 3,
+                  pearls: 0,
+                  mode: 'play',
+                  progress: 0,
+                  bossActive: false,
+                  bossHp: 3,
+                  banner: `STAGE ${levelIndex + 1}: ${gameStateRef.current.level.cfg.name.toUpperCase()}`,
+                });
+                setPaused(false);
+              }}
+            >
+              <Text style={styles.modalBtnText}>RESTART</Text>
+            </Pressable>
+            <Pressable style={styles.modalBtnSecondary} onPress={() => safeBack(router)}>
               <Text style={styles.modalBtnText}>QUIT</Text>
             </Pressable>
           </View>
@@ -342,11 +370,25 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
       {hud.mode === 'clear' && (
         <View style={styles.modal}>
-          <Text style={styles.modalTitle}>LEVEL CLEAR!</Text>
-          <Text style={styles.modalSub}>Patties collected: {hud.pearls}</Text>
-          <Pressable style={styles.modalBtn} onPress={() => router.back()}>
-            <Text style={styles.modalBtnText}>CONTINUE</Text>
-          </Pressable>
+          <Text style={styles.modalTitle}>
+            {levelIndex >= 2 ? 'YOU SAVED BIKINI BOTTOM!' : 'STAGE CLEAR!'}
+          </Text>
+          <Text style={styles.modalSub}>Krabby Patties collected: {hud.pearls}</Text>
+          <View style={styles.modalRow}>
+            {levelIndex < 2 && (
+              <Pressable
+                style={styles.modalBtn}
+                onPress={() =>
+                  router.replace({ pathname: '/game', params: { level: String(levelIndex + 1) } })
+                }
+              >
+                <Text style={styles.modalBtnText}>NEXT STAGE</Text>
+              </Pressable>
+            )}
+            <Pressable style={styles.modalBtnAlt} onPress={() => safeBack(router)}>
+              <Text style={styles.modalBtnText}>STAGE SELECT</Text>
+            </Pressable>
+          </View>
         </View>
       )}
 
@@ -378,7 +420,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
             >
               <Text style={styles.modalBtnText}>TRY AGAIN</Text>
             </Pressable>
-            <Pressable style={styles.modalBtnSecondary} onPress={() => router.back()}>
+            <Pressable style={styles.modalBtnSecondary} onPress={() => safeBack(router)}>
               <Text style={styles.modalBtnText}>QUIT</Text>
             </Pressable>
           </View>
@@ -478,7 +520,9 @@ const styles = StyleSheet.create({
   modalTitle: { color: '#ffe033', fontSize: 36, fontWeight: '900' },
   modalSub: { color: '#cfefff', fontSize: 18, fontWeight: '700' },
   modalRow: { flexDirection: 'row', gap: 14 },
-  modalBtn: { backgroundColor: '#3fb98a', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
+  modalBtn: { backgroundColor: '#16a34a', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
+  modalBtnAlt: { backgroundColor: '#2563eb', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
   modalBtnSecondary: { backgroundColor: '#ff6a4d', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
   modalBtnText: { color: '#ffffff', fontWeight: '900', fontSize: 16 },
+  controlsHint: { color: '#9fc6e0', fontSize: 13, fontWeight: '700', textAlign: 'center' },
 });

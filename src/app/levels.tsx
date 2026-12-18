@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LEVELS } from '@/content/levels';
 import { useGameStore } from '@/store/useGameStore';
+import { safeBack } from '@/utils/navigation';
 
 export default function LevelsScreen() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function LevelsScreen() {
         })}
       </View>
 
-      <Pressable style={styles.back} onPress={() => router.back()}>
+      <Pressable style={styles.back} onPress={() => safeBack(router)}>
         <Text style={styles.backText}>BACK</Text>
       </Pressable>
     </SafeAreaView>

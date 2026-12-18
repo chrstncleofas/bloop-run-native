@@ -9,6 +9,7 @@ import {
   type CharacterFeature,
 } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
+import { safeBack } from '@/utils/navigation';
 
 interface GalleryItem {
   id: string;
@@ -47,7 +48,7 @@ export default function GalleryScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable style={styles.back} onPress={() => router.back()}>
+        <Pressable style={styles.back} onPress={() => safeBack(router)}>
           <Text style={styles.backText}>BACK</Text>
         </Pressable>
         <Text style={styles.title}>OCEAN CAST GALLERY</Text>

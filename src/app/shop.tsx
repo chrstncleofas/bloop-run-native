@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
+import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { PLAYABLE_CHARACTERS } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
 import { safeBack } from '@/utils/navigation';
@@ -29,6 +30,7 @@ export default function ShopScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <OceanBackdrop />
       <View style={styles.header}>
         <Pressable style={styles.back} onPress={() => safeBack(router)}>
           <Text style={styles.backText}>BACK</Text>

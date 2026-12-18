@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
+import { OceanBackdrop } from '@/components/OceanBackdrop';
 import {
   ENEMY_GALLERY,
   FRIEND_CHARACTERS,
@@ -47,6 +48,7 @@ export default function GalleryScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <OceanBackdrop />
       <View style={styles.header}>
         <Pressable style={styles.back} onPress={() => safeBack(router)}>
           <Text style={styles.backText}>BACK</Text>

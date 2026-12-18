@@ -431,7 +431,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#021224' },
+  container: { flex: 1, backgroundColor: '#083d6b' },
   canvas: { flex: 1 },
   hud: {
     position: 'absolute',

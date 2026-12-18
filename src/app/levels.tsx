@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { LEVELS } from '@/content/levels';
 import { useGameStore } from '@/store/useGameStore';
 import { safeBack } from '@/utils/navigation';
@@ -12,6 +13,7 @@ export default function LevelsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <OceanBackdrop />
       <View style={styles.header}>
         <Text style={styles.title}>BIKINI BOTTOM STAGES</Text>
         <Text style={styles.pearls}>Patties: {pearls}</Text>

@@ -36,7 +36,7 @@ function drawFrame(
   characterId: string,
   reduceMotion: boolean
 ): void {
-  const { fill, stroke, builder } = getSkiaPalette();
+  const { fill, stroke, oceanPaint, builder } = getSkiaPalette();
   const cx = Math.round(state.camX);
   const tick = state.tick;
 
@@ -48,12 +48,8 @@ function drawFrame(
     canvas.translate(sx, sy);
   }
 
-  // Ocean backdrop
-  fill.setColor(Skia.Color('#0c5488'));
-  canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), fill);
-
-  fill.setColor(Skia.Color('#1a85ba'));
-  canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT * 0.45), fill);
+  // Smooth ocean gradient backdrop
+  canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), oceanPaint);
 
   // Underwater light rays
   fill.setColor(Skia.Color('rgba(255,255,255,0.06)'));
@@ -202,9 +198,15 @@ function drawFrame(
       builder.close();
       canvas.drawPath(builder.build(), fill);
     }
-    // Pineapple body
+    // Pineapple body + diamond crosshatch texture
     fill.setColor(Skia.Color('#f59e0b'));
     canvas.drawOval(Skia.XYWHRect(houseX + 8, GROUND_Y - 102, 58, 102), fill);
+    stroke.setColor(Skia.Color('#b45309'));
+    stroke.setStrokeWidth(1.4);
+    for (let d = -20; d <= 20; d += 14) {
+      canvas.drawLine(houseX + 18, GROUND_Y - 78 + d, houseX + 56, GROUND_Y - 50 + d, stroke);
+      canvas.drawLine(houseX + 56, GROUND_Y - 78 + d, houseX + 18, GROUND_Y - 50 + d, stroke);
+    }
     // Steel door + porthole window
     fill.setColor(Skia.Color('#64748b'));
     canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(houseX + 26, GROUND_Y - 38, 22, 38), 11, 11), fill);

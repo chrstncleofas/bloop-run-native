@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { useGameStore } from '@/store/useGameStore';
 import { safeBack } from '@/utils/navigation';
 
@@ -17,6 +18,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <OceanBackdrop />
       <Text style={styles.title}>SETTINGS</Text>
 
       <View style={styles.panel}>

@@ -10,57 +10,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { getCharacterById } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
-
-const BUBBLES = [
-  { left: '8%', size: 18, delay: 0, dur: 4200 },
-  { left: '22%', size: 12, delay: 800, dur: 3600 },
-  { left: '38%', size: 22, delay: 400, dur: 5000 },
-  { left: '64%', size: 14, delay: 1100, dur: 3900 },
-  { left: '78%', size: 20, delay: 200, dur: 4600 },
-  { left: '90%', size: 11, delay: 1400, dur: 3400 },
-] as const;
-
-function FloatingBubble({
-  left,
-  size,
-  dur,
-  reduceMotion,
-}: {
-  left: string;
-  size: number;
-  dur: number;
-  reduceMotion: boolean;
-}) {
-  const y = useSharedValue(0);
-  useEffect(() => {
-    if (reduceMotion) {
-      y.value = 0;
-      return;
-    }
-    y.value = withRepeat(
-      withTiming(-280, { duration: dur, easing: Easing.linear }),
-      -1,
-      false
-    );
-  }, [y, dur, reduceMotion]);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: y.value }],
-  }));
-
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        styles.bubble,
-        { left: left as `${number}%`, width: size, height: size, borderRadius: size / 2 },
-        animStyle,
-      ]}
-    />
-  );
-}
 
 export default function TitleScreen() {
   const router = useRouter();
@@ -104,22 +56,7 @@ export default function TitleScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Layered Bikini Bottom Ocean Backdrop */}
-      <View style={styles.skyTop} pointerEvents="none" />
-      <View style={styles.skyMid} pointerEvents="none" />
-      <View style={styles.lightRay1} pointerEvents="none" />
-      <View style={styles.lightRay2} pointerEvents="none" />
-      <View style={styles.sandFloor} pointerEvents="none" />
-
-      {BUBBLES.map((b, idx) => (
-        <FloatingBubble
-          key={idx}
-          left={b.left}
-          size={b.size}
-          dur={b.dur}
-          reduceMotion={reduceMotion}
-        />
-      ))}
+      <OceanBackdrop />
 
       <View style={styles.topBar}>
         <View style={styles.pillBox}>

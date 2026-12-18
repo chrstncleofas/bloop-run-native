@@ -1,5 +1,7 @@
 import { Skia } from '@shopify/react-native-skia';
 import type { SkCanvas, SkPicture } from '@shopify/react-native-skia';
+import { computeHeroPose, resolveHeroAnimState } from '@/animation/characterState';
+import { drawFriendNPC, drawHeroRig } from '@/animation/rigRenderer';
 import { getCharacterById } from '@/content/characters';
 import { GROUND_ROW, GROUND_Y, ROWS, TILE_SIZE, VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
 import type { GameState } from '@/engine/types';
@@ -125,7 +127,7 @@ function drawFrame(
     canvas.drawCircle(px - 2.5, pearl.y + bob - 2.5, 2.2, fill);
   }
 
-  // Checkpoints
+  // Checkpoints + Pip cheering NPC
   for (let i = 0; i < state.level.checkpoints.length; i++) {
     const cp = state.level.checkpoints[i];
     const x = cp.x - cx;
@@ -141,6 +143,13 @@ function drawFrame(
     canvas.drawPath(builder.build(), fill);
     fill.setColor(Skia.Color('#ffffff'));
     canvas.drawCircle(x, cp.y - 74, 4, fill);
+    drawFriendNPC(canvas, fill, stroke, 'pip', x - 18, cp.y, tick, cp.on);
+  }
+
+  // Coralina at start and goal
+  const startCoralX = 3 * TILE_SIZE - cx;
+  if (startCoralX > -40 && startCoralX < VIEW_WIDTH + 40) {
+    drawFriendNPC(canvas, fill, stroke, 'coralina', startCoralX, GROUND_Y, tick, false);
   }
 
   // Goal beacon
@@ -150,6 +159,7 @@ function drawFrame(
     canvas.drawRect(Skia.XYWHRect(gx, GROUND_Y - 22, 44, 22), fill);
     fill.setColor(Skia.Color('#ffd24a'));
     canvas.drawCircle(gx + 22, GROUND_Y - 56 + Math.sin(tick * 0.06) * 4, 22, fill);
+    drawFriendNPC(canvas, fill, stroke, 'coralina', gx + 54, GROUND_Y, tick, state.mode === 'clear');
   }
 
   // Power-up items
@@ -302,28 +312,26 @@ function drawFrame(
     canvas.drawCircle(e.dir > 0 ? ex + e.w - 7 : ex + 7, e.y + 6, 1.5, fill);
   }
 
-  // Player (basic Phase 3 shape, upgraded to full rig in Phase 7)
+  // Player (Part-based animation rig)
   const p = state.player;
   const ch = getCharacterById(characterId);
-  if (!(p.inv > 0 && ((p.inv >> 2) & 1) === 0)) {
-    const px = Math.round(p.x - cx + p.w / 2);
-    const py = Math.round(p.y);
-    canvas.save();
-    canvas.translate(px, py);
-    if (p.face < 0) canvas.scale(-1, 1);
-    canvas.translate(0, p.h);
-    canvas.scale(1 + p.sq, 1 - p.sq);
-    canvas.translate(0, -p.h);
-
-    fill.setColor(Skia.Color(ch.body));
-    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(-11, 2, 22, 25), 10, 10), fill);
-    fill.setColor(Skia.Color('#ffffff'));
-    canvas.drawCircle(-2.5, 9, 4, fill);
-    canvas.drawCircle(6, 9, 4, fill);
-    fill.setColor(Skia.Color('#14304a'));
-    canvas.drawCircle(-1.5, 9.2, 2, fill);
-    canvas.drawCircle(7, 9.2, 2, fill);
-    canvas.restore();
+  const flickerSkip = !reduceMotion && p.inv > 0 && ((p.inv >> 2) & 1) === 0;
+  if (!flickerSkip) {
+    const animState = resolveHeroAnimState(p, state.mode);
+    const pose = computeHeroPose(animState, p, tick);
+    drawHeroRig(
+      canvas,
+      fill,
+      stroke,
+      builder,
+      ch,
+      pose,
+      tick,
+      p.x - cx + p.w / 2,
+      p.y,
+      p.face,
+      p.h
+    );
   }
 
   // Shield bubble around player

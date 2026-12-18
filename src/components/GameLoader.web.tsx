@@ -2,7 +2,7 @@
 // Node modules that the Android and iOS bundles cannot resolve.
 import { WithSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
 import { useSyncExternalStore } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { LoadingScreen } from '@/components/LoadingScreen';
 
 const emptySubscribe = () => () => {};
 
@@ -12,11 +12,7 @@ export function GameLoader({ levelIndex }: { levelIndex: number }) {
     () => true,
     () => false
   );
-  const loading = (
-    <View style={styles.loading}>
-      <Text style={styles.loadingText}>Loading Ocean Renderer...</Text>
-    </View>
-  );
+  const loading = <LoadingScreen />;
 
   if (!isClient) return loading;
 
@@ -29,17 +25,3 @@ export function GameLoader({ levelIndex }: { levelIndex: number }) {
     />
   );
 }
-
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    backgroundColor: '#021224',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  loadingText: {
-    color: '#cfefff',
-    fontSize: 18,
-    fontWeight: '800',
-  },
-});

@@ -1,4 +1,5 @@
 import { buildCharacter, RIG_IDS, shapesToSvg } from '@/art/cast';
+import { MASCOT_SVG } from '@/art/mascot';
 import { svgUri } from '@/utils/svgUri';
 
 const { readFileSync } = jest.requireActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('fs');
@@ -17,4 +18,8 @@ it('keeps every screen on the base64 helper', () => {
   const portraits = readFileSync('src/components/CartoonPortrait.tsx', 'utf8');
   expect(portraits).not.toContain('data:image/svg+xml;utf8');
   expect(portraits).toContain('svgUri(svg)');
+});
+
+it('can encode the loading screen mascot', () => {
+  expect(atob(svgUri(MASCOT_SVG).split(',')[1])).toBe(MASCOT_SVG);
 });

@@ -106,7 +106,8 @@ save(full, 'favicon.png', 64)
 # Android crops adaptive icons to a circle or squircle, so the mascot stays in the middle.
 save(placed(art, 0.6), 'android-icon-foreground.png', 1024)
 save(sea(), 'android-icon-background.png', 1024)
-save(placed(art, 0.9), 'splash-icon.png', 512)
+# Android 12+ masks the splash image to a circle, so it needs the same breathing room.
+save(placed(art, 0.64), 'splash-icon.png', 512)
 
 # Themed (monochrome) icons use only the alpha channel: punch the face out of the silhouette.
 alpha = placed(art, 0.6).getchannel('A')

@@ -41,6 +41,7 @@ function drawFrame(
   const tick = state.tick;
 
   canvas.save();
+  canvas.clipRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), 1, true);
   if (!reduceMotion && state.shake > 0.5) {
     const sx = (Math.random() - 0.5) * state.shake;
     const sy = (Math.random() - 0.5) * state.shake;
@@ -65,6 +66,19 @@ function drawFrame(
     builder.lineTo(rx - 150, VIEW_HEIGHT);
     builder.close();
     canvas.drawPath(builder.build(), fill);
+  }
+
+  // Bikini Bottom flower clouds
+  for (let i = 0; i < 5; i++) {
+    const flx = (((i * 210 - cx * 0.12) % (VIEW_WIDTH + 160)) + (VIEW_WIDTH + 160)) % (VIEW_WIDTH + 160) - 80;
+    const fly = 42 + (i % 3) * 30;
+    stroke.setColor(Skia.Color(i % 2 === 0 ? 'rgba(255,140,185,0.28)' : 'rgba(180,245,255,0.26)'));
+    stroke.setStrokeWidth(7);
+    for (let p = 0; p < 5; p++) {
+      const a = (p * Math.PI * 2) / 5;
+      canvas.drawCircle(flx + Math.cos(a) * 14, fly + Math.sin(a) * 14, 7, stroke);
+    }
+    canvas.drawCircle(flx, fly, 6, stroke);
   }
 
   // Far parallax hills
@@ -175,22 +189,30 @@ function drawFrame(
     canvas.drawPath(builder.build(), stroke);
   }
 
-  // Pearls
-  for (let i = 0; i < state.level.pearls.length; i++) {
-    const pearl = state.level.pearls[i];
-    if (pearl.got) continue;
-    const px = pearl.x - cx;
-    if (px < -20 || px > VIEW_WIDTH + 20) continue;
-    const bob = Math.sin(tick * 0.08 + pearl.ph) * 3;
-    fill.setColor(Skia.Color('rgba(255,255,255,0.22)'));
-    canvas.drawCircle(px, pearl.y + bob, 13, fill);
-    fill.setColor(Skia.Color('#f7e7ff'));
-    canvas.drawCircle(px, pearl.y + bob, 8, fill);
-    fill.setColor(Skia.Color('#ffffff'));
-    canvas.drawCircle(px - 2.5, pearl.y + bob - 2.5, 2.2, fill);
+  // SpongeBob's Pineapple House near spawn
+  const houseX = 2.2 * TILE_SIZE - cx;
+  if (houseX > -120 && houseX < VIEW_WIDTH + 40) {
+    // Green pineapple leaves
+    fill.setColor(Skia.Color('#2e9e49'));
+    for (const dx of [-18, 0, 18]) {
+      builder.reset();
+      builder.moveTo(houseX + 36, GROUND_Y - 96);
+      builder.lineTo(houseX + 36 + dx, GROUND_Y - 134);
+      builder.lineTo(houseX + 44, GROUND_Y - 96);
+      builder.close();
+      canvas.drawPath(builder.build(), fill);
+    }
+    // Pineapple body
+    fill.setColor(Skia.Color('#f59e0b'));
+    canvas.drawOval(Skia.XYWHRect(houseX + 8, GROUND_Y - 102, 58, 102), fill);
+    // Steel door + porthole window
+    fill.setColor(Skia.Color('#64748b'));
+    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(houseX + 26, GROUND_Y - 38, 22, 38), 11, 11), fill);
+    fill.setColor(Skia.Color('#7dd3fc'));
+    canvas.drawCircle(houseX + 46, GROUND_Y - 62, 7, fill);
   }
 
-  // Checkpoints + Pip cheering NPC
+  // Checkpoints + Gary cheering NPC
   for (let i = 0; i < state.level.checkpoints.length; i++) {
     const cp = state.level.checkpoints[i];
     const x = cp.x - cx;
@@ -206,13 +228,13 @@ function drawFrame(
     canvas.drawPath(builder.build(), fill);
     fill.setColor(Skia.Color('#ffffff'));
     canvas.drawCircle(x, cp.y - 74, 4, fill);
-    drawFriendNPC(canvas, fill, stroke, 'pip', x - 18, cp.y, tick, cp.on);
+    drawFriendNPC(canvas, fill, stroke, 'gary', x - 18, cp.y, tick, cp.on);
   }
 
-  // Coralina at start and goal
-  const startCoralX = 3 * TILE_SIZE - cx;
-  if (startCoralX > -40 && startCoralX < VIEW_WIDTH + 40) {
-    drawFriendNPC(canvas, fill, stroke, 'coralina', startCoralX, GROUND_Y, tick, false);
+  // Mrs. Puff at start and goal
+  const startPuffX = 3 * TILE_SIZE - cx;
+  if (startPuffX > -40 && startPuffX < VIEW_WIDTH + 40) {
+    drawFriendNPC(canvas, fill, stroke, 'mrs_puff', startPuffX, GROUND_Y, tick, false);
   }
 
   // Goal beacon
@@ -222,7 +244,31 @@ function drawFrame(
     canvas.drawRect(Skia.XYWHRect(gx, GROUND_Y - 22, 44, 22), fill);
     fill.setColor(Skia.Color('#ffd24a'));
     canvas.drawCircle(gx + 22, GROUND_Y - 56 + Math.sin(tick * 0.06) * 4, 22, fill);
-    drawFriendNPC(canvas, fill, stroke, 'coralina', gx + 54, GROUND_Y, tick, state.mode === 'clear');
+    drawFriendNPC(canvas, fill, stroke, 'mrs_puff', gx + 54, GROUND_Y, tick, state.mode === 'clear');
+  }
+
+  // Krabby Patties (collectibles)
+  for (let i = 0; i < state.level.pearls.length; i++) {
+    const pearl = state.level.pearls[i];
+    if (pearl.got) continue;
+    const px = pearl.x - cx;
+    if (px < -20 || px > VIEW_WIDTH + 20) continue;
+    const bob = Math.sin(tick * 0.08 + pearl.ph) * 3;
+    const py = pearl.y + bob;
+    fill.setColor(Skia.Color('rgba(255,224,100,0.22)'));
+    canvas.drawCircle(px, py, 13, fill);
+    // Top bun
+    fill.setColor(Skia.Color('#e6a84c'));
+    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(px - 8, py - 7, 16, 6), 4, 4), fill);
+    // Lettuce & cheese
+    fill.setColor(Skia.Color('#4ade80'));
+    canvas.drawRect(Skia.XYWHRect(px - 9, py - 2, 18, 2.5), fill);
+    // Patty
+    fill.setColor(Skia.Color('#7c3f1d'));
+    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(px - 8, py + 0.5, 16, 3.5), 2, 2), fill);
+    // Bottom bun
+    fill.setColor(Skia.Color('#d99338'));
+    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(px - 8, py + 4, 16, 3.5), 2, 2), fill);
   }
 
   // Power-up items
@@ -407,10 +453,10 @@ function drawFrame(
     canvas.drawCircle(p.x - cx + p.w / 2, p.y + p.h / 2, r, stroke);
   }
 
-  // Gloom Maw chaser
+  // Alaskan Bull Worm chaser
   const fx = state.chaser.x - cx;
   if (fx >= -60) {
-    fill.setColor(Skia.Color('#2d0e54'));
+    fill.setColor(Skia.Color('#9d2a6b'));
     builder.reset();
     builder.moveTo(fx - 360, -20);
     for (let y = -20; y <= VIEW_HEIGHT + 20; y += 28) {

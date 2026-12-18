@@ -1,7 +1,7 @@
 import { getCharacterById, PLAYABLE_CHARACTERS } from '@/content/characters';
 
 export const SAVE_STORAGE_KEY = 'bloopRun.save.v1';
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 export interface GameSettings {
   soundEnabled: boolean;
@@ -19,14 +19,29 @@ export interface SaveData {
   settings: GameSettings;
 }
 
+const LEGACY_ID_MAP: Record<string, string> = {
+  bloop: 'spongebob',
+  puffy: 'patrick',
+  shelby: 'sandy',
+  zippy: 'squidward',
+  gilda: 'krabs',
+  marlo: 'mr_krabs_npc',
+  pip: 'gary',
+  coralina: 'mrs_puff',
+};
+
+function mapCharacterId(id: string): string {
+  return LEGACY_ID_MAP[id] ?? id;
+}
+
 export function createDefaultSave(): SaveData {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     pearls: 0,
-    ownedIds: ['bloop'],
-    selectedId: 'bloop',
+    ownedIds: ['spongebob'],
+    selectedId: 'spongebob',
     bestLevelCleared: 0,
-    metIds: ['bloop', 'marlo', 'coralina'],
+    metIds: ['spongebob', 'mr_krabs_npc', 'mrs_puff'],
     settings: {
       soundEnabled: true,
       hapticsEnabled: true,
@@ -54,21 +69,24 @@ export function parseAndMigrateSave(raw: string | null): SaveData {
         ? obj.owned
         : defaults.ownedIds;
 
-    const ownedSet = new Set<string>(['bloop']);
+    const ownedSet = new Set<string>(['spongebob']);
     for (const id of rawOwned) {
-      if (typeof id === 'string' && validIds.has(id)) {
-        ownedSet.add(id);
+      if (typeof id === 'string') {
+        const mapped = mapCharacterId(id);
+        if (validIds.has(mapped)) {
+          ownedSet.add(mapped);
+        }
       }
     }
     const ownedIds = Array.from(ownedSet);
 
     const rawSel =
       typeof obj.selectedId === 'string'
-        ? obj.selectedId
+        ? mapCharacterId(obj.selectedId)
         : typeof obj.sel === 'string'
-          ? obj.sel
-          : 'bloop';
-    const selectedId = ownedSet.has(rawSel) ? getCharacterById(rawSel).id : 'bloop';
+          ? mapCharacterId(obj.sel)
+          : 'spongebob';
+    const selectedId = ownedSet.has(rawSel) ? getCharacterById(rawSel).id : 'spongebob';
 
     const rawPearls = typeof obj.pearls === 'number' && Number.isFinite(obj.pearls) ? obj.pearls : 0;
     const pearls = Math.max(0, Math.floor(rawPearls));
@@ -84,7 +102,7 @@ export function parseAndMigrateSave(raw: string | null): SaveData {
     const metSet = new Set<string>(defaults.metIds);
     if (Array.isArray(obj.metIds)) {
       for (const id of obj.metIds) {
-        if (typeof id === 'string' && id.length > 0) metSet.add(id);
+        if (typeof id === 'string' && id.length > 0) metSet.add(mapCharacterId(id));
       }
     }
 

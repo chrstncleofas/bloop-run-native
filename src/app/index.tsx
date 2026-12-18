@@ -40,7 +40,7 @@ export default function TitleScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.topBar}>
         <Text style={styles.pill}>Hero: {hero.name}</Text>
-        <Text style={styles.pill}>Pearls: {pearls}</Text>
+        <Text style={styles.pill}>Patties: {pearls}</Text>
       </View>
 
       <View style={styles.center}>
@@ -51,8 +51,8 @@ export default function TitleScreen() {
           </View>
         </Animated.View>
 
-        <Text style={styles.title}>BLOOP RUN</Text>
-        <Text style={styles.subtitle}>Run, jump, and swim! Outrun Gloom Maw!</Text>
+        <Text style={[styles.title, { color: '#ffe93b' }]}>SPONGEBOB RUN</Text>
+        <Text style={styles.subtitle}>Run, jump, and swim! Outrun the Alaskan Bull Worm!</Text>
 
         <View style={styles.row}>
           <Pressable style={styles.primaryBtn} onPress={() => router.push('/levels')}>

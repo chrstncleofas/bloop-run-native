@@ -13,15 +13,15 @@ export default function ShopScreen() {
   const bestLevelCleared = useGameStore((s) => s.bestLevelCleared);
   const buyOrSelectCharacter = useGameStore((s) => s.buyOrSelectCharacter);
 
-  const [message, setMessage] = useState("Marlo: Welcome! Spend your pearls wisely.");
+  const [message, setMessage] = useState("Mr. Krabs: Welcome! Spend your Krabby Patties wisely.");
 
   const handlePress = (charId: string, name: string, reqLevel: number, cost: number) => {
     const res = buyOrSelectCharacter(charId);
-    if (res.reason === 'selected') setMessage(`${name} is ready to swim!`);
+    if (res.reason === 'selected') setMessage(`${name} is ready!`);
     else if (res.reason === 'purchased') setMessage(`Unlocked and selected ${name}!`);
     else if (res.reason === 'locked') setMessage(`Clear Stage ${reqLevel} to unlock ${name}.`);
     else if (res.reason === 'insufficient_pearls') {
-      setMessage(`Need ${cost - pearls} more pearls for ${name}.`);
+      setMessage(`Need ${cost - pearls} more Patties for ${name}.`);
     }
   };
 
@@ -31,8 +31,8 @@ export default function ShopScreen() {
         <Pressable style={styles.back} onPress={() => router.back()}>
           <Text style={styles.backText}>BACK</Text>
         </Pressable>
-        <Text style={styles.title}>MARLO&apos;S HERO SHOP</Text>
-        <Text style={styles.pearls}>Pearls: {pearls}</Text>
+        <Text style={styles.title}>KRUSTY KRAB SHOP</Text>
+        <Text style={styles.pearls}>Patties: {pearls}</Text>
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
@@ -41,7 +41,7 @@ export default function ShopScreen() {
           const selected = selectedId === ch.id;
           const locked = !owned && bestLevelCleared < ch.reqLevel;
 
-          let actionLabel = `${ch.cost} PEARLS`;
+          let actionLabel = `${ch.cost} PATTIES`;
           if (selected) actionLabel = 'SELECTED';
           else if (owned) actionLabel = 'TAP TO USE';
           else if (locked) actionLabel = `CLEAR STAGE ${ch.reqLevel}`;

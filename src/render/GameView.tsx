@@ -183,7 +183,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
           if (events[i].type === 'coin') {
             addPearls(1);
           } else if (events[i].type === 'checkpoint') {
-            markMet(['pip']);
+            markMet(['gary']);
           } else if (events[i].type === 'roar') {
             markMet(state.level.boss?.active ? ['king_claw'] : ['gloom_maw']);
           } else if (events[i].type === 'win' && !savedClearRef.current) {
@@ -254,11 +254,11 @@ export default function GameView({ levelIndex }: GameViewProps) {
         pointerEvents="box-none"
       >
         <Text style={styles.hudText}>
-          Hearts: {hud.hearts}  |  Lives: {hud.lives}  |  Pearls: {hud.pearls}  |  {hud.progress}%
+          Hearts: {hud.hearts}  |  Lives: {hud.lives}  |  Patties: {hud.pearls}  |  {hud.progress}%
         </Text>
         {hud.bossActive && (
           <View style={styles.bossBar}>
-            <Text style={styles.bossLabel}>KING CLAW: {'*'.repeat(Math.max(0, hud.bossHp))}</Text>
+            <Text style={styles.bossLabel}>ROBO-PLANKTON: {'*'.repeat(Math.max(0, hud.bossHp))}</Text>
           </View>
         )}
         <Pressable
@@ -297,7 +297,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
       {hud.mode === 'clear' && (
         <View style={styles.modal}>
           <Text style={styles.modalTitle}>LEVEL CLEAR!</Text>
-          <Text style={styles.modalSub}>Pearls collected: {hud.pearls}</Text>
+          <Text style={styles.modalSub}>Patties collected: {hud.pearls}</Text>
           <Pressable style={styles.modalBtn} onPress={() => router.back()}>
             <Text style={styles.modalBtnText}>CONTINUE</Text>
           </Pressable>

@@ -1,4 +1,5 @@
 import { Canvas, Group, Picture, Skia } from '@shopify/react-native-skia';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -256,6 +257,11 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
   return (
     <View style={styles.container}>
+      <LinearGradient
+        colors={['#28b8e6', '#1073b3', '#073d6e']}
+        locations={[0, 0.55, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       <Canvas style={styles.canvas}>
         <Group transform={transform}>
           <Picture picture={pictureSV} />

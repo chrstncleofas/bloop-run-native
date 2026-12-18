@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CartoonPortrait } from '@/components/CartoonPortrait';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { getCharacterById } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
@@ -75,30 +76,7 @@ export default function TitleScreen() {
 
       <View style={styles.center}>
         <Animated.View style={[styles.heroCard, emblemStyle]}>
-          <View
-            style={[
-              styles.heroBody,
-              {
-                backgroundColor: hero.body,
-                borderColor: hero.dark,
-                borderRadius: hero.feat === 'sponge' ? 14 : 34,
-              },
-            ]}
-          >
-            <View style={styles.eyeRow}>
-              <View style={styles.eye}>
-                <View style={styles.pupil} />
-              </View>
-              <View style={styles.eye}>
-                <View style={styles.pupil} />
-              </View>
-            </View>
-            {hero.feat === 'sponge' && (
-              <View style={styles.spongeOutfit}>
-                <View style={styles.spongeTie} />
-              </View>
-            )}
-          </View>
+          <CartoonPortrait id={hero.id} size={86} />
         </Animated.View>
 
         <View style={styles.titleWrap}>

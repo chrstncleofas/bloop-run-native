@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -71,11 +72,11 @@ export function OceanBackdrop() {
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {/* Smooth multi-band ocean depth */}
-      <View style={[styles.band, { top: '0%', height: '28%', backgroundColor: '#1b8cc9' }]} />
-      <View style={[styles.band, { top: '25%', height: '28%', backgroundColor: '#1372ad' }]} />
-      <View style={[styles.band, { top: '50%', height: '28%', backgroundColor: '#0d598f' }]} />
-      <View style={[styles.band, { top: '75%', height: '25%', backgroundColor: '#08416e' }]} />
+      <LinearGradient
+        colors={['#28b8e6', '#1073b3', '#073d6e']}
+        locations={[0, 0.55, 1]}
+        style={StyleSheet.absoluteFill}
+      />
 
       {/* Volumetric sunbeams */}
       <View style={styles.ray1} />
@@ -83,11 +84,11 @@ export function OceanBackdrop() {
       <View style={styles.ray3} />
 
       {/* Bikini Bottom flower clouds */}
-      <FlowerCloud left="12%" top={34} color="rgba(160,240,255,0.28)" />
-      <FlowerCloud left="46%" top={22} color="rgba(255,155,205,0.25)" />
-      <FlowerCloud left="78%" top={44} color="rgba(160,240,255,0.26)" />
+      <FlowerCloud left="12%" top={34} color="rgba(255,255,255,0.24)" />
+      <FlowerCloud left="46%" top={22} color="rgba(255,165,215,0.24)" />
+      <FlowerCloud left="78%" top={44} color="rgba(255,255,255,0.22)" />
 
-      {/* Distant hills & coral silhouettes */}
+      {/* Distant hills & sandy seabed */}
       <View style={styles.hillLeft} />
       <View style={styles.hillRight} />
       <View style={styles.sandFloor} />
@@ -106,14 +107,13 @@ export function OceanBackdrop() {
 }
 
 const styles = StyleSheet.create({
-  band: { position: 'absolute', left: 0, right: 0 },
   ray1: {
     position: 'absolute',
     top: -60,
     left: '14%',
     width: 95,
     height: '140%',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.07)',
     transform: [{ rotate: '16deg' }],
   },
   ray2: {
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     left: '48%',
     width: 130,
     height: '140%',
-    backgroundColor: 'rgba(255,255,255,0.045)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     transform: [{ rotate: '16deg' }],
   },
   ray3: {
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     right: '12%',
     width: 80,
     height: '140%',
-    backgroundColor: 'rgba(255,255,255,0.055)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
     transform: [{ rotate: '16deg' }],
   },
   flowerWrap: { position: 'absolute', width: 38, height: 36 },
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     height: 110,
     borderTopLeftRadius: 200,
     borderTopRightRadius: 220,
-    backgroundColor: 'rgba(7,48,84,0.6)',
+    backgroundColor: 'rgba(7,48,84,0.55)',
   },
   hillRight: {
     position: 'absolute',
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     height: 92,
     borderTopLeftRadius: 220,
     borderTopRightRadius: 180,
-    backgroundColor: 'rgba(6,40,72,0.65)',
+    backgroundColor: 'rgba(6,40,72,0.6)',
   },
   sandFloor: {
     position: 'absolute',

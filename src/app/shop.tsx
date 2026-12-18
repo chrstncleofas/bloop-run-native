@@ -62,6 +62,7 @@ export default function ShopScreen() {
               onPress={() => handlePress(ch.id, ch.name, ch.reqLevel, ch.cost)}
             >
               <HeroAvatarBadge
+                id={ch.id}
                 feat={ch.feat}
                 body={ch.body}
                 dark={ch.dark}

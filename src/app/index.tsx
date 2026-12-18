@@ -69,7 +69,7 @@ export default function TitleScreen() {
           <Text style={styles.pillText}>{bestLevelCleared}/3</Text>
         </View>
         <View style={styles.pillBox}>
-          <Text style={styles.pillLabel}>PATTIES</Text>
+          <Text style={styles.pillLabel}>PEARLS</Text>
           <Text style={styles.pillGold}>{pearls}</Text>
         </View>
       </View>
@@ -77,23 +77,23 @@ export default function TitleScreen() {
       <View style={styles.center}>
         <Animated.View style={[styles.castRow, emblemStyle]}>
           <View style={styles.sideHero}>
-            <CartoonPortrait id="patrick" size={70} />
+            <CartoonPortrait id="puffy" size={70} />
           </View>
           <View style={styles.heroCard}>
             <CartoonPortrait id={hero.id} size={102} />
           </View>
           <View style={styles.sideHero}>
-            <CartoonPortrait id="gary" size={62} />
+            <CartoonPortrait id="pip" size={62} />
           </View>
         </Animated.View>
 
         <View style={styles.titleWrap}>
-          <Text style={styles.titleShadow}>SPONGEBOB RUN</Text>
-          <Text style={styles.title}>SPONGEBOB RUN</Text>
+          <Text style={styles.titleShadow}>BLOOP RUN</Text>
+          <Text style={[styles.title, { color: '#6fe3b0' }]}>BLOOP RUN</Text>
         </View>
 
         <Text style={styles.subtitle}>
-          Dash, jump, and swim through Bikini Bottom while outrunning the Alaskan Bull Worm!
+          Run, jump, and swim from Tidewick to recover the Lantern Pearl while outrunning Gloom Maw!
         </Text>
 
         <View style={styles.row}>

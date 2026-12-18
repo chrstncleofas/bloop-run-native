@@ -10,6 +10,6 @@ interface HeroAvatarBadgeProps {
   locked?: boolean;
 }
 
-export function HeroAvatarBadge({ id = 'spongebob', locked = false }: HeroAvatarBadgeProps) {
+export function HeroAvatarBadge({ id = 'bloop', locked = false }: HeroAvatarBadgeProps) {
   return <CartoonPortrait id={id} size={74} locked={locked} />;
 }

@@ -187,7 +187,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
           if (events[i].type === 'coin') {
             addPearls(1);
           } else if (events[i].type === 'checkpoint') {
-            markMet(['gary']);
+            markMet(['pip']);
           } else if (events[i].type === 'roar') {
             markMet(state.level.boss?.active ? ['king_claw'] : ['gloom_maw']);
           } else if (events[i].type === 'win' && !savedClearRef.current) {
@@ -207,9 +207,9 @@ export default function GameView({ levelIndex }: GameViewProps) {
           state.lvTime >= state.level.cfg.chaseDelay &&
           state.lvTime < state.level.cfg.chaseDelay + 90
         ) {
-          banner = 'RUN!! ALASKAN BULL WORM!';
+          banner = 'RUN!! GLOOM MAW!';
         } else if (state.level.boss && state.level.boss.intro > 0) {
-          banner = 'ROBO-PLANKTON! STOMP HIS CROWN 3 TIMES!';
+          banner = 'KING CLAW! STOMP HIS CROWN 3 TIMES!';
         }
 
         setHud((prev) => {
@@ -288,7 +288,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
             <Text style={styles.hudVal}>{hud.lives}</Text>
           </View>
           <View style={styles.hudPill}>
-            <Text style={styles.hudLabel}>PATTIES</Text>
+            <Text style={styles.hudLabel}>PEARLS</Text>
             <Text style={styles.hudGold}>{hud.pearls}</Text>
           </View>
         </View>
@@ -302,7 +302,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
         {hud.bossActive && (
           <View style={styles.bossBar}>
-            <Text style={styles.bossLabel}>ROBO-PLANKTON: {'●'.repeat(Math.max(0, hud.bossHp))}</Text>
+            <Text style={styles.bossLabel}>KING CLAW: {'●'.repeat(Math.max(0, hud.bossHp))}</Text>
           </View>
         )}
 
@@ -377,9 +377,9 @@ export default function GameView({ levelIndex }: GameViewProps) {
       {hud.mode === 'clear' && (
         <View style={styles.modal}>
           <Text style={styles.modalTitle}>
-            {levelIndex >= 2 ? 'YOU SAVED BIKINI BOTTOM!' : 'STAGE CLEAR!'}
+            {levelIndex >= 2 ? 'YOU SAVED TIDEWICK!' : 'STAGE CLEAR!'}
           </Text>
-          <Text style={styles.modalSub}>Krabby Patties collected: {hud.pearls}</Text>
+          <Text style={styles.modalSub}>Pearls collected: {hud.pearls}</Text>
           <View style={styles.modalRow}>
             {levelIndex < 2 && (
               <Pressable

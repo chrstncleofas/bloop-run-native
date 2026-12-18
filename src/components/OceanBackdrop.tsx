@@ -11,33 +11,34 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useGameStore } from '@/store/useGameStore';
 
-const CONCH_STREET_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice">
-  <!-- Patrick's Rock -->
-  <path d="M40 205 C40 140 130 140 130 205 Z" fill="#6d4c41" stroke="#4e342e" stroke-width="3"/>
-  <line x1="85" y1="145" x2="85" y2="115" stroke="#eab308" stroke-width="3"/>
-  <polygon points="85,115 102,121 85,127" fill="#eab308"/>
-  <!-- Squidward's Moai House -->
-  <path d="M175 205 L188 78 Q220 66 252 78 L265 205 Z" fill="#335c67" stroke="#1d3557" stroke-width="3"/>
-  <rect x="172" y="108" width="12" height="32" rx="4" fill="#2b4c57"/>
-  <rect x="256" y="108" width="12" height="32" rx="4" fill="#2b4c57"/>
-  <rect x="192" y="96" width="56" height="11" rx="4" fill="#1d3557"/>
-  <circle cx="204" cy="120" r="9" fill="#7dd3fc" stroke="#1d3557" stroke-width="2.5"/>
-  <circle cx="236" cy="120" r="9" fill="#7dd3fc" stroke="#1d3557" stroke-width="2.5"/>
-  <path d="M214 118 L226 118 L230 154 L210 154 Z" fill="#284b57" stroke="#1d3557" stroke-width="2"/>
-  <path d="M208 205 L208 172 Q220 162 232 172 L232 205 Z" fill="#7c4a1d" stroke="#1d3557" stroke-width="2.5"/>
-  <!-- SpongeBob's Pineapple House -->
-  <g transform="translate(620, 0)">
-    <path d="M55 74 L30 22 L62 56 L72 10 L82 56 L114 22 L89 74 Z" fill="#2e9e49" stroke="#14532d" stroke-width="2.5"/>
-    <ellipse cx="72" cy="138" rx="46" ry="70" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
-    <line x1="38" y1="98" x2="106" y2="152" stroke="#b45309" stroke-width="2" opacity="0.6"/>
-    <line x1="32" y1="124" x2="100" y2="178" stroke="#b45309" stroke-width="2" opacity="0.6"/>
-    <line x1="106" y1="98" x2="38" y2="152" stroke="#b45309" stroke-width="2" opacity="0.6"/>
-    <line x1="112" y1="124" x2="44" y2="178" stroke="#b45309" stroke-width="2" opacity="0.6"/>
-    <circle cx="92" cy="116" r="10" fill="#7dd3fc" stroke="#64748b" stroke-width="3"/>
-    <path d="M56 205 L56 164 Q72 150 88 164 L88 205 Z" fill="#64748b" stroke="#334155" stroke-width="2.5"/>
+// Tidewick: a tiny original seafloor town built from sunken junk (teapot house, umbrella market, boot bakery)
+const TIDEWICK_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice">
+  <!-- Sunken Boot Bakery (left) -->
+  <g transform="translate(46, 0)">
+    <path d="M24 94 L72 94 L74 166 L108 176 Q116 190 106 205 L20 205 Z" fill="#8b5e3c" stroke="#5c3a1e" stroke-width="3"/>
+    <rect x="24" y="88" width="48" height="10" rx="4" fill="#d97706"/>
+    <path d="M36 205 L36 168 Q48 156 60 168 L60 205 Z" fill="#fef3c7" stroke="#5c3a1e" stroke-width="2.5"/>
+    <circle cx="52" cy="128" r="9" fill="#7dd3fc" stroke="#5c3a1e" stroke-width="2.5"/>
   </g>
-  <!-- Coral accents -->
-  <path d="M350 205 L350 165 M350 182 L336 168 M350 175 L364 162" stroke="#ff7ab8" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+  <!-- Umbrella Market Stall (center-left) -->
+  <g transform="translate(200, 0)">
+    <line x1="56" y1="108" x2="56" y2="205" stroke="#c9d6e3" stroke-width="4"/>
+    <path d="M12 122 C18 84 94 84 100 122 Z" fill="#ff6a4d" stroke="#b91c1c" stroke-width="2.5"/>
+    <path d="M34 122 C38 88 74 88 78 122 Z" fill="#ffe033"/>
+    <rect x="22" y="168" width="68" height="37" rx="4" fill="#a16207" stroke="#713f12" stroke-width="2.5"/>
+  </g>
+  <!-- Teapot House (right) -->
+  <g transform="translate(610, 0)">
+    <ellipse cx="76" cy="150" rx="48" ry="52" fill="#9b6bcc" stroke="#6b3fa0" stroke-width="3"/>
+    <path d="M118 142 Q146 116 138 96 Q128 96 120 126" fill="none" stroke="#9b6bcc" stroke-width="10" stroke-linecap="round"/>
+    <path d="M32 134 Q10 134 14 162 Q22 174 34 170" fill="none" stroke="#6b3fa0" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="76" cy="96" rx="22" ry="8" fill="#ffd24a" stroke="#b45309" stroke-width="2.5"/>
+    <circle cx="76" cy="84" r="7" fill="#ffd24a" stroke="#b45309" stroke-width="2"/>
+    <path d="M60 202 L60 164 Q76 150 92 164 L92 202 Z" fill="#4b1f63" stroke="#2e1065" stroke-width="2.5"/>
+    <circle cx="96" cy="136" r="10" fill="#ffe9a8" stroke="#6b3fa0" stroke-width="2.5"/>
+  </g>
+  <!-- Seaweed & coral accents -->
+  <path d="M370 205 L370 166 M370 184 L356 170 M370 176 L384 164" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
   <path d="M530 205 L530 172 M530 188 L518 176 M530 182 L542 170" stroke="#4ade80" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
 </svg>`)}`;
 
@@ -92,31 +93,6 @@ function Bubble({
   );
 }
 
-function FlowerCloud({
-  left,
-  top,
-  color,
-  scale = 1,
-}: {
-  left: string;
-  top: number;
-  color: string;
-  scale?: number;
-}) {
-  return (
-    <View
-      style={[styles.flowerWrap, { left: left as `${number}%`, top, transform: [{ scale }] }]}
-      pointerEvents="none"
-    >
-      <View style={[styles.petal, { top: 0, left: 10, borderColor: color }]} />
-      <View style={[styles.petal, { top: 8, left: 0, borderColor: color }]} />
-      <View style={[styles.petal, { top: 8, left: 20, borderColor: color }]} />
-      <View style={[styles.petal, { top: 18, left: 4, borderColor: color }]} />
-      <View style={[styles.petal, { top: 18, left: 16, borderColor: color }]} />
-    </View>
-  );
-}
-
 export function OceanBackdrop() {
   const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
   const jellyBob = useSharedValue(0);
@@ -150,12 +126,6 @@ export function OceanBackdrop() {
       <View style={styles.ray2} />
       <View style={styles.ray3} />
 
-      {/* Bikini Bottom flower clouds */}
-      <FlowerCloud left="8%" top={40} color="rgba(255,255,255,0.28)" scale={1.3} />
-      <FlowerCloud left="36%" top={24} color="rgba(255,150,210,0.28)" scale={1.1} />
-      <FlowerCloud left="66%" top={46} color="rgba(255,235,120,0.24)" scale={1.25} />
-      <FlowerCloud left="86%" top={30} color="rgba(255,255,255,0.25)" scale={0.95} />
-
       {/* Drifting jellyfish */}
       <Animated.View style={[styles.jelly1, jellyStyle]}>
         <Image source={{ uri: JELLY_SVG }} style={{ width: 42, height: 42 }} contentFit="contain" />
@@ -168,12 +138,8 @@ export function OceanBackdrop() {
       <View style={styles.hillLeft} />
       <View style={styles.hillRight} />
 
-      {/* Conch Street (Patrick's Rock, Squidward's Moai, SpongeBob's Pineapple) */}
-      <Image
-        source={{ uri: CONCH_STREET_SVG }}
-        style={styles.conchStreet}
-        contentFit="cover"
-      />
+      {/* Tidewick seafloor town */}
+      <Image source={{ uri: TIDEWICK_SVG }} style={styles.tidewick} contentFit="cover" />
 
       <View style={styles.sandFloor} />
 
@@ -218,14 +184,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.06)',
     transform: [{ rotate: '16deg' }],
   },
-  flowerWrap: { position: 'absolute', width: 38, height: 36 },
-  petal: {
-    position: 'absolute',
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 4,
-  },
   jelly1: { position: 'absolute', left: '20%', top: '24%' },
   jelly2: { position: 'absolute', right: '18%', top: '28%' },
   hillLeft: {
@@ -248,7 +206,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 180,
     backgroundColor: 'rgba(6,40,72,0.5)',
   },
-  conchStreet: {
+  tidewick: {
     position: 'absolute',
     bottom: 14,
     left: 0,

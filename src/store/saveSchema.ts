@@ -1,7 +1,7 @@
 import { getCharacterById, PLAYABLE_CHARACTERS } from '@/content/characters';
 
 export const SAVE_STORAGE_KEY = 'bloopRun.save.v1';
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 export interface GameSettings {
   soundEnabled: boolean;
@@ -20,14 +20,14 @@ export interface SaveData {
 }
 
 const LEGACY_ID_MAP: Record<string, string> = {
-  bloop: 'spongebob',
-  puffy: 'patrick',
-  shelby: 'sandy',
-  zippy: 'squidward',
-  gilda: 'krabs',
-  marlo: 'mr_krabs_npc',
-  pip: 'gary',
-  coralina: 'mrs_puff',
+  spongebob: 'bloop',
+  patrick: 'puffy',
+  sandy: 'shelby',
+  squidward: 'zippy',
+  krabs: 'gilda',
+  mr_krabs_npc: 'marlo',
+  gary: 'pip',
+  mrs_puff: 'coralina',
 };
 
 function mapCharacterId(id: string): string {
@@ -38,10 +38,10 @@ export function createDefaultSave(): SaveData {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     pearls: 0,
-    ownedIds: ['spongebob'],
-    selectedId: 'spongebob',
+    ownedIds: ['bloop'],
+    selectedId: 'bloop',
     bestLevelCleared: 0,
-    metIds: ['spongebob', 'mr_krabs_npc', 'mrs_puff'],
+    metIds: ['bloop', 'marlo', 'coralina'],
     settings: {
       soundEnabled: true,
       hapticsEnabled: true,
@@ -69,7 +69,7 @@ export function parseAndMigrateSave(raw: string | null): SaveData {
         ? obj.owned
         : defaults.ownedIds;
 
-    const ownedSet = new Set<string>(['spongebob']);
+    const ownedSet = new Set<string>(['bloop']);
     for (const id of rawOwned) {
       if (typeof id === 'string') {
         const mapped = mapCharacterId(id);
@@ -85,8 +85,8 @@ export function parseAndMigrateSave(raw: string | null): SaveData {
         ? mapCharacterId(obj.selectedId)
         : typeof obj.sel === 'string'
           ? mapCharacterId(obj.sel)
-          : 'spongebob';
-    const selectedId = ownedSet.has(rawSel) ? getCharacterById(rawSel).id : 'spongebob';
+          : 'bloop';
+    const selectedId = ownedSet.has(rawSel) ? getCharacterById(rawSel).id : 'bloop';
 
     const rawPearls = typeof obj.pearls === 'number' && Number.isFinite(obj.pearls) ? obj.pearls : 0;
     const pearls = Math.max(0, Math.floor(rawPearls));

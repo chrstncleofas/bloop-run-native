@@ -15,8 +15,8 @@ export default function LevelsScreen() {
     <SafeAreaView style={styles.container}>
       <OceanBackdrop />
       <View style={styles.header}>
-        <Text style={styles.title}>BIKINI BOTTOM STAGES</Text>
-        <Text style={styles.pearls}>Patties: {pearls}</Text>
+        <Text style={styles.title}>TIDEWICK STAGES</Text>
+        <Text style={styles.pearls}>Pearls: {pearls}</Text>
       </View>
 
       <View style={styles.row}>
@@ -38,7 +38,7 @@ export default function LevelsScreen() {
               </Text>
               <Text style={styles.cardSub}>{lv.subtitle}</Text>
               <Text style={styles.cardMeta}>
-                {lv.length} tiles {lv.hasBoss ? '• Boss: Robo-Plankton' : ''}
+                {lv.length} tiles {lv.hasBoss ? '• Boss: King Claw' : ''}
               </Text>
             </Pressable>
           );

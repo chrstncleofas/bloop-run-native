@@ -75,7 +75,7 @@ export default function GalleryScreen() {
               <Text style={styles.role}>{item.role.toUpperCase()}</Text>
               <Text style={styles.name}>{met ? item.name : '???'}</Text>
               <Text style={styles.desc}>
-                {met ? item.description : 'Encounter this character in Bikini Bottom to unlock.'}
+                {met ? item.description : 'Encounter this character in Tidewick to unlock.'}
               </Text>
             </View>
           );

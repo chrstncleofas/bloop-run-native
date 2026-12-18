@@ -10,7 +10,7 @@
     "ios": {
       "bundleIdentifier": "com.tiansworld.blooprun",
       "supportsTablet": true,
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "package": "com.tiansworld.blooprun",

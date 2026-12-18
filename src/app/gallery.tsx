@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import {
   ENEMY_GALLERY,
   FRIEND_CHARACTERS,
   PLAYABLE_CHARACTERS,
+  type CharacterFeature,
 } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
 
@@ -14,7 +16,9 @@ interface GalleryItem {
   role: string;
   description: string;
   body: string;
+  dark?: string;
   accent: string;
+  feat?: CharacterFeature;
 }
 
 export default function GalleryScreen() {
@@ -29,7 +33,9 @@ export default function GalleryScreen() {
       role: 'Hero',
       description: c.description,
       body: c.body,
+      dark: c.dark,
       accent: c.accent,
+      feat: c.feat,
     })),
     ...FRIEND_CHARACTERS.map((f) => ({ ...f, role: 'Friend' })),
     ...ENEMY_GALLERY.map((e) => ({
@@ -55,19 +61,17 @@ export default function GalleryScreen() {
           const met = metIds.includes(item.id) || ownedIds.includes(item.id);
           return (
             <View key={item.id} style={[styles.card, !met && styles.cardUnmet]}>
-              <View
-                style={[
-                  styles.avatar,
-                  {
-                    backgroundColor: met ? item.body : '#102438',
-                    borderColor: met ? item.accent : '#2a4563',
-                  },
-                ]}
+              <HeroAvatarBadge
+                feat={item.feat}
+                body={item.body}
+                dark={item.dark}
+                accent={item.accent}
+                locked={!met}
               />
               <Text style={styles.role}>{item.role.toUpperCase()}</Text>
               <Text style={styles.name}>{met ? item.name : '???'}</Text>
               <Text style={styles.desc}>
-                {met ? item.description : 'Encounter this character in the reef to unlock.'}
+                {met ? item.description : 'Encounter this character in Bikini Bottom to unlock.'}
               </Text>
             </View>
           );
@@ -78,27 +82,43 @@ export default function GalleryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#06284a', padding: 16, justifyContent: 'space-between' },
+  container: { flex: 1, backgroundColor: '#073560', padding: 16, justifyContent: 'space-between' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 24, fontWeight: '900', color: '#6fe3b0' },
-  count: { fontSize: 15, fontWeight: '800', color: '#cfefff' },
-  back: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 10 },
-  backText: { color: '#ffffff', fontWeight: '800' },
-  list: { gap: 12, alignItems: 'center', paddingVertical: 8 },
+  title: { fontSize: 24, fontWeight: '900', color: '#ffe93b', letterSpacing: 1 },
+  count: {
+    fontSize: 14,
+    fontWeight: '900',
+    color: '#cfefff',
+    backgroundColor: 'rgba(4,22,44,0.7)',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  back: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: 'rgba(4,22,44,0.7)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
+  },
+  backText: { color: '#ffffff', fontWeight: '900' },
+  list: { gap: 14, alignItems: 'center', paddingVertical: 8 },
   card: {
-    width: 170,
-    height: 230,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 16,
+    width: 174,
+    height: 232,
+    backgroundColor: 'rgba(4,22,44,0.68)',
+    borderRadius: 18,
     borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.28)',
+    borderColor: 'rgba(255,255,255,0.25)',
+    borderBottomWidth: 5,
+    borderBottomColor: 'rgba(0,0,0,0.4)',
     padding: 14,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   cardUnmet: { opacity: 0.6 },
-  avatar: { width: 52, height: 52, borderRadius: 26, borderWidth: 3 },
   role: { color: '#ffe033', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
   name: { color: '#ffffff', fontSize: 17, fontWeight: '900' },
-  desc: { color: '#cfefff', fontSize: 12, textAlign: 'center' },
+  desc: { color: '#cfefff', fontSize: 12, textAlign: 'center', fontWeight: '600' },
 });

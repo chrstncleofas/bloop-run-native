@@ -32,6 +32,7 @@ interface HudSnapshot {
   progress: number;
   bossActive: boolean;
   bossHp: number;
+  banner: string | null;
 }
 
 export interface GameViewProps {
@@ -91,6 +92,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
     progress: 0,
     bossActive: false,
     bossHp: 3,
+    banner: `STAGE ${levelIndex + 1}: ${buildLevel(levelIndex).cfg.name.toUpperCase()}`,
   });
 
   const emptyPicture = useMemo(() => {
@@ -196,6 +198,18 @@ export default function GameView({ levelIndex }: GameViewProps) {
         const bActive = Boolean(state.level.boss?.active && !state.level.boss?.dead);
         const bHp = state.level.boss?.hp ?? 0;
 
+        let banner: string | null = null;
+        if (state.lvTime < 110) {
+          banner = `STAGE ${levelIndex + 1}: ${state.level.cfg.name.toUpperCase()}`;
+        } else if (
+          state.lvTime >= state.level.cfg.chaseDelay &&
+          state.lvTime < state.level.cfg.chaseDelay + 90
+        ) {
+          banner = 'RUN!! ALASKAN BULL WORM!';
+        } else if (state.level.boss && state.level.boss.intro > 0) {
+          banner = 'ROBO-PLANKTON! STOMP HIS CROWN 3 TIMES!';
+        }
+
         setHud((prev) => {
           if (
             prev.hearts === state.hearts &&
@@ -204,7 +218,8 @@ export default function GameView({ levelIndex }: GameViewProps) {
             prev.mode === state.mode &&
             prev.progress === pct &&
             prev.bossActive === bActive &&
-            prev.bossHp === bHp
+            prev.bossHp === bHp &&
+            prev.banner === banner
           ) {
             return prev;
           }
@@ -216,6 +231,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
             progress: pct,
             bossActive: bActive,
             bossHp: bHp,
+            banner,
           };
         });
       }
@@ -294,6 +310,14 @@ export default function GameView({ levelIndex }: GameViewProps) {
         </Pressable>
       </View>
 
+      {hud.mode === 'play' && !paused && hud.banner && (
+        <View style={styles.bannerWrap} pointerEvents="none">
+          <View style={styles.bannerPill}>
+            <Text style={styles.bannerText}>{hud.banner}</Text>
+          </View>
+        </View>
+      )}
+
       {hud.mode === 'play' && !paused && (
         <TouchControls
           onLeftChange={handleLeftChange}
@@ -348,6 +372,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
                   progress: 0,
                   bossActive: false,
                   bossHp: 3,
+                  banner: `STAGE ${levelIndex + 1}: ${gameStateRef.current.level.cfg.name.toUpperCase()}`,
                 });
               }}
             >
@@ -409,6 +434,22 @@ const styles = StyleSheet.create({
   },
   progressFill: { height: '100%', backgroundColor: '#ffe033', borderRadius: 4 },
   progressPct: { color: '#ffffff', fontSize: 12, fontWeight: '900' },
+  bannerWrap: {
+    position: 'absolute',
+    top: 54,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  bannerPill: {
+    backgroundColor: 'rgba(4,22,44,0.82)',
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: '#ffe93b',
+  },
+  bannerText: { color: '#ffe93b', fontSize: 14, fontWeight: '900', letterSpacing: 1 },
   bossBar: {
     backgroundColor: 'rgba(179,38,30,0.85)',
     paddingHorizontal: 12,

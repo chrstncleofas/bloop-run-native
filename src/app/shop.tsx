@@ -45,10 +45,10 @@ export default function ShopScreen() {
   ) => {
     const res = buyOrSelectCharacter(charId);
     if (res.reason === 'selected') {
-      playCharacterVoice(charId, 'cheer', soundEnabled, quote);
+      playCharacterVoice(charId, 'cheer', soundEnabled);
       setMessage(`${name}: "${quote}"`);
     } else if (res.reason === 'purchased') {
-      playCharacterVoice(charId, 'cheer', soundEnabled, quote);
+      playCharacterVoice(charId, 'cheer', soundEnabled);
       setMessage(`Unlocked ${name}! "${quote}"`);
     } else if (res.reason === 'locked') setMessage(`Clear Stage ${reqLevel} to unlock ${name}.`);
     else if (res.reason === 'insufficient_pearls') {

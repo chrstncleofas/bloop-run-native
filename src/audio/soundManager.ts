@@ -1,7 +1,5 @@
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
-import * as Speech from 'expo-speech';
-import { getCharacterById } from '@/content/characters';
 import type { EngineEvent, EngineEventType } from '@/engine/types';
 
 type SoundKey =
@@ -64,16 +62,8 @@ const SOUND_SOURCES: Record<SoundKey, number> = {
 const BGM_SOURCE = require('../../assets/audio/bgm_bikini.wav');
 
 const CHAR_IDS = new Set(['spongebob', 'patrick', 'sandy', 'squidward', 'krabs']);
-const VOICE_PROFILES: Record<string, { pitch: number; rate: number }> = {
-  spongebob: { pitch: 1.48, rate: 1.12 },
-  patrick: { pitch: 0.68, rate: 0.86 },
-  sandy: { pitch: 1.24, rate: 1.08 },
-  squidward: { pitch: 0.82, rate: 0.84 },
-  krabs: { pitch: 0.78, rate: 1.06 },
-};
 const players: Partial<Record<SoundKey, AudioPlayer>> = {};
 let bgmPlayer: AudioPlayer | null = null;
-let lastSpokenMs = 0;
 
 function getPlayer(key: SoundKey): AudioPlayer | null {
   if (players[key]) return players[key] ?? null;
@@ -119,41 +109,14 @@ export function playButtonTap(soundEnabled: boolean): void {
   playSound('tap');
 }
 
-export function speakCharacterLine(
-  characterId: string,
-  line: string,
-  soundEnabled: boolean,
-  force = false
-): void {
-  if (!soundEnabled || !line) return;
-  const now = Date.now();
-  if (!force && now - lastSpokenMs < 2400) return;
-  lastSpokenMs = now;
-  const profile = VOICE_PROFILES[characterId] ?? VOICE_PROFILES.spongebob;
-  try {
-    Speech.stop().catch(() => {});
-    Speech.speak(line, {
-      language: 'en-US',
-      pitch: profile.pitch,
-      rate: profile.rate,
-    });
-  } catch {
-    // Ignore speech errors on unsupported environments
-  }
-}
-
 export function playCharacterVoice(
   characterId: string,
   kind: 'jump' | 'cheer' | 'hurt',
-  soundEnabled: boolean,
-  line?: string
+  soundEnabled: boolean
 ): void {
   if (!soundEnabled) return;
   const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
   playSound(`${kind}_${id}` as SoundKey);
-  if (line) {
-    speakCharacterLine(id, line, soundEnabled, true);
-  }
 }
 
 function mapEventToSound(type: EngineEventType, characterId: string): SoundKey | null {
@@ -217,16 +180,6 @@ export function playEngineEvents(
     if (soundEnabled) {
       const sound = mapEventToSound(ev.type, characterId);
       if (sound) playSound(sound);
-      const ch = getCharacterById(characterId);
-      if (ev.type === 'win' || ev.type === 'boss_defeat') {
-        speakCharacterLine(ch.id, ch.says.win[0] ?? "I'm ready!", true, true);
-      } else if (ev.type === 'hurt') {
-        speakCharacterLine(ch.id, ch.says.hurt[0] ?? 'Barnacles!', true);
-      } else if (ev.type === 'jump') {
-        speakCharacterLine(ch.id, ch.says.jump[0] ?? 'Whee!', true);
-      } else if (ev.type === 'stomp' || ev.type === 'boss_hit') {
-        speakCharacterLine(ch.id, ch.says.stomp[0] ?? 'Gotcha!', true);
-      }
     }
     if (hapticsEnabled) {
       triggerHaptic(ev.type);

@@ -9,6 +9,7 @@ import {
   VIEW_WIDTH,
 } from '@/content/tuning';
 import type { CharacterPerk } from '@/content/characters';
+import { stepBoss } from '@/engine/boss';
 import { stepChaser } from '@/engine/chaser';
 import { addPopup, stepEnemies } from '@/engine/enemies';
 import { createPlayer, stepPlayer } from '@/engine/playerStep';
@@ -167,6 +168,7 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
   );
 
   stepEnemies(state, input, events, spawner);
+  stepBoss(state, input, events, spawner);
   stepChaser(state, events);
 
   // Power-ups

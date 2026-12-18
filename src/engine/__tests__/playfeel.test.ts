@@ -69,3 +69,32 @@ describe('forgiving play', () => {
     expect(state.chaser.x).toBeLessThan(safe.x);
   });
 });
+
+describe('water', () => {
+  const START_Y = 200;
+  const swimmer = (y: number) => {
+    const state = newState();
+    state.level.water.push({ c0: 0, c1: state.level.length });
+    state.player.y = y;
+    return state;
+  };
+
+  it('sinks from the surface to the floor within two seconds', () => {
+    const state = swimmer(0);
+    for (let i = 0; i < 120; i++) stepFixed(state, still(), []);
+    expect(state.player.onGround).toBe(true);
+  });
+
+  it('drifts back down soon after one tap', () => {
+    const state = swimmer(START_Y);
+    stepFixed(state, press(), []);
+    for (let i = 0; i < 45; i++) stepFixed(state, still(), []);
+    expect(state.player.y).toBeGreaterThanOrEqual(START_Y);
+  });
+
+  it('still rises while jump is held', () => {
+    const state = swimmer(START_Y);
+    for (let i = 0; i < 30; i++) stepFixed(state, { ...still(), jump: true }, []);
+    expect(state.player.y).toBeLessThan(START_Y - 2 * TILE_SIZE);
+  });
+});

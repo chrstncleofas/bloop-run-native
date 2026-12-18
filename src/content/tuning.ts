@@ -26,13 +26,13 @@ export const FRICTION_AIR = 0.94;
 export const COYOTE_STEPS = 10;
 export const JUMP_BUFFER_STEPS = 10;
 
-export const SWIM_GRAVITY = 0.16;
-export const SWIM_MAX_FALL = 1.8;
+export const SWIM_GRAVITY = 0.28;
+export const SWIM_MAX_FALL = 3.4;
 export const SWIM_MAX_SPEED = 2.2;
 export const SWIM_ACCEL = 0.22;
 export const SWIM_FRICTION = 0.95;
-export const SWIM_STROKE_VELOCITY = -4.6;
-export const SWIM_HOLD_ACCEL = 0.3;
+export const SWIM_STROKE_VELOCITY = -5;
+export const SWIM_HOLD_ACCEL = 0.5;
 export const SWIM_HOLD_MAX_UP = -3.0;
 
 export const GLIDE_MAX_FALL = 1.5;

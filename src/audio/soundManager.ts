@@ -60,7 +60,7 @@ const SOUND_SOURCES: Record<SoundKey, number> = {
 };
 
 const BGM_SOURCES = {
-  menu: require('../../assets/audio/bgm_menu.mp3'),
+  menu: require('../../assets/audio/bgm_game.mp3'),
   game: require('../../assets/audio/bgm_game.mp3'),
 } as const;
 

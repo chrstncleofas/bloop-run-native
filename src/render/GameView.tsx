@@ -214,7 +214,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
       const state = gameStateRef.current;
       if (!pausedRef.current) {
         const events = stepGame(state, inputRef.current, dt, reduceMotion);
-        playEngineEvents(events, soundEnabled, hapticsEnabled);
+        playEngineEvents(events, soundEnabled, hapticsEnabled, selectedChar.id);
 
         for (let i = 0; i < events.length; i++) {
           if (events[i].type === 'coin') {

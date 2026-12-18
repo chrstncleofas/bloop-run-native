@@ -12,7 +12,23 @@ type SoundKey =
   | 'checkpoint'
   | 'powerup'
   | 'roar'
-  | 'win';
+  | 'win'
+  | 'tap'
+  | 'jump_spongebob'
+  | 'cheer_spongebob'
+  | 'hurt_spongebob'
+  | 'jump_patrick'
+  | 'cheer_patrick'
+  | 'hurt_patrick'
+  | 'jump_sandy'
+  | 'cheer_sandy'
+  | 'hurt_sandy'
+  | 'jump_squidward'
+  | 'cheer_squidward'
+  | 'hurt_squidward'
+  | 'jump_krabs'
+  | 'cheer_krabs'
+  | 'hurt_krabs';
 
 const SOUND_SOURCES: Record<SoundKey, number> = {
   jump: require('../../assets/audio/jump.wav'),
@@ -25,9 +41,29 @@ const SOUND_SOURCES: Record<SoundKey, number> = {
   powerup: require('../../assets/audio/powerup.wav'),
   roar: require('../../assets/audio/roar.wav'),
   win: require('../../assets/audio/win.wav'),
+  tap: require('../../assets/audio/tap.wav'),
+  jump_spongebob: require('../../assets/audio/jump_spongebob.wav'),
+  cheer_spongebob: require('../../assets/audio/cheer_spongebob.wav'),
+  hurt_spongebob: require('../../assets/audio/hurt_spongebob.wav'),
+  jump_patrick: require('../../assets/audio/jump_patrick.wav'),
+  cheer_patrick: require('../../assets/audio/cheer_patrick.wav'),
+  hurt_patrick: require('../../assets/audio/hurt_patrick.wav'),
+  jump_sandy: require('../../assets/audio/jump_sandy.wav'),
+  cheer_sandy: require('../../assets/audio/cheer_sandy.wav'),
+  hurt_sandy: require('../../assets/audio/hurt_sandy.wav'),
+  jump_squidward: require('../../assets/audio/jump_squidward.wav'),
+  cheer_squidward: require('../../assets/audio/cheer_squidward.wav'),
+  hurt_squidward: require('../../assets/audio/hurt_squidward.wav'),
+  jump_krabs: require('../../assets/audio/jump_krabs.wav'),
+  cheer_krabs: require('../../assets/audio/cheer_krabs.wav'),
+  hurt_krabs: require('../../assets/audio/hurt_krabs.wav'),
 };
 
+const BGM_SOURCE = require('../../assets/audio/bgm_bikini.wav');
+
+const CHAR_IDS = new Set(['spongebob', 'patrick', 'sandy', 'squidward', 'krabs']);
 const players: Partial<Record<SoundKey, AudioPlayer>> = {};
+let bgmPlayer: AudioPlayer | null = null;
 
 function getPlayer(key: SoundKey): AudioPlayer | null {
   if (players[key]) return players[key] ?? null;
@@ -51,10 +87,43 @@ function playSound(key: SoundKey): void {
   }
 }
 
-function mapEventToSound(type: EngineEventType): SoundKey | null {
+export function syncBackgroundMusic(enabled: boolean): void {
+  try {
+    if (!bgmPlayer) {
+      bgmPlayer = createAudioPlayer(BGM_SOURCE);
+      bgmPlayer.loop = true;
+      bgmPlayer.volume = 0.24;
+    }
+    if (enabled) {
+      if (!bgmPlayer.playing) bgmPlayer.play();
+    } else if (bgmPlayer.playing) {
+      bgmPlayer.pause();
+    }
+  } catch {
+    // Ignore BGM playback errors (e.g., browser autoplay policy before gesture)
+  }
+}
+
+export function playButtonTap(soundEnabled: boolean): void {
+  if (!soundEnabled) return;
+  playSound('tap');
+}
+
+export function playCharacterVoice(
+  characterId: string,
+  kind: 'jump' | 'cheer' | 'hurt',
+  soundEnabled: boolean
+): void {
+  if (!soundEnabled) return;
+  const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
+  playSound(`${kind}_${id}` as SoundKey);
+}
+
+function mapEventToSound(type: EngineEventType, characterId: string): SoundKey | null {
+  const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
   switch (type) {
     case 'jump':
-      return 'jump';
+      return `jump_${id}` as SoundKey;
     case 'swim':
     case 'splash':
       return 'swim';
@@ -64,11 +133,11 @@ function mapEventToSound(type: EngineEventType): SoundKey | null {
     case 'boss_hit':
       return 'stomp';
     case 'hurt':
-      return 'hurt';
+      return `hurt_${id}` as SoundKey;
     case 'die':
       return 'die';
     case 'checkpoint':
-      return 'checkpoint';
+      return `cheer_${id}` as SoundKey;
     case 'powerup':
     case '1up':
       return 'powerup';
@@ -76,7 +145,7 @@ function mapEventToSound(type: EngineEventType): SoundKey | null {
       return 'roar';
     case 'win':
     case 'boss_defeat':
-      return 'win';
+      return `cheer_${id}` as SoundKey;
     default:
       return null;
   }
@@ -101,14 +170,15 @@ function triggerHaptic(type: EngineEventType): void {
 export function playEngineEvents(
   events: EngineEvent[],
   soundEnabled: boolean,
-  hapticsEnabled: boolean
+  hapticsEnabled: boolean,
+  characterId = 'spongebob'
 ): void {
   if (events.length === 0) return;
 
   for (let i = 0; i < events.length; i++) {
     const ev = events[i];
     if (soundEnabled) {
-      const sound = mapEventToSound(ev.type);
+      const sound = mapEventToSound(ev.type, characterId);
       if (sound) playSound(sound);
     }
     if (hapticsEnabled) {

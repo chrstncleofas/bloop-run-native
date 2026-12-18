@@ -1,6 +1,7 @@
 import { type ComponentRef, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { playCharacterVoice } from '@/audio/soundManager';
 import { ArcadeButton } from '@/components/ArcadeButton';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
@@ -13,6 +14,7 @@ export default function ShopScreen() {
   const ownedIds = useGameStore((s) => s.ownedIds);
   const selectedId = useGameStore((s) => s.selectedId);
   const bestLevelCleared = useGameStore((s) => s.bestLevelCleared);
+  const soundEnabled = useGameStore((s) => s.settings.soundEnabled);
   const buyOrSelectCharacter = useGameStore((s) => s.buyOrSelectCharacter);
 
   const [message, setMessage] = useState('Mr. Krabs: Welcome! Spend your Krabby Patties wisely.');
@@ -36,9 +38,13 @@ export default function ShopScreen() {
 
   const handlePress = (charId: string, name: string, reqLevel: number, cost: number) => {
     const res = buyOrSelectCharacter(charId);
-    if (res.reason === 'selected') setMessage(`${name} is ready!`);
-    else if (res.reason === 'purchased') setMessage(`Unlocked and selected ${name}!`);
-    else if (res.reason === 'locked') setMessage(`Clear Stage ${reqLevel} to unlock ${name}.`);
+    if (res.reason === 'selected') {
+      playCharacterVoice(charId, 'cheer', soundEnabled);
+      setMessage(`${name} is ready!`);
+    } else if (res.reason === 'purchased') {
+      playCharacterVoice(charId, 'cheer', soundEnabled);
+      setMessage(`Unlocked and selected ${name}!`);
+    } else if (res.reason === 'locked') setMessage(`Clear Stage ${reqLevel} to unlock ${name}.`);
     else if (res.reason === 'insufficient_pearls') {
       setMessage(`Need ${cost - pearls} more Patties for ${name}.`);
     }

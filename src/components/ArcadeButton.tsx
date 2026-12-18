@@ -10,6 +10,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { playButtonTap, syncBackgroundMusic } from '@/audio/soundManager';
 import { useGameStore } from '@/store/useGameStore';
 
 export type ArcadeButtonVariant = 'primary' | 'gold' | 'ocean' | 'emerald' | 'danger';
@@ -47,6 +48,7 @@ export function ArcadeButton({
   accessibilityLabel,
 }: ArcadeButtonProps) {
   const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
+  const soundEnabled = useGameStore((s) => s.settings.soundEnabled);
   const press = useSharedValue(0);
   const idle = useSharedValue(0);
   const palette = VARIANTS[variant];
@@ -79,7 +81,11 @@ export function ArcadeButton({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
         disabled={disabled}
-        onPress={onPress}
+        onPress={() => {
+          playButtonTap(soundEnabled);
+          syncBackgroundMusic(soundEnabled);
+          onPress();
+        }}
         onPressIn={() => {
           press.value = withSpring(1, { damping: 14, stiffness: 320 });
         }}

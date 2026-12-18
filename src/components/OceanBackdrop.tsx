@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 180,
-    opacity: 0.92,
+    opacity: 0.78,
   },
   sandFloor: {
     position: 'absolute',

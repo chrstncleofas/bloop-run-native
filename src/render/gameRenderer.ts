@@ -48,8 +48,20 @@ function drawFrame(
     canvas.translate(sx, sy);
   }
 
-  // Smooth ocean gradient backdrop
-  canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), oceanPaint);
+  // Per-world ocean backdrop
+  if (state.levelIndex === 0) {
+    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), oceanPaint);
+  } else if (state.levelIndex === 1) {
+    fill.setColor(Skia.Color('#0c5e66'));
+    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), fill);
+    fill.setColor(Skia.Color('rgba(27,163,156,0.45)'));
+    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT * 0.55), fill);
+  } else {
+    fill.setColor(Skia.Color('#09112b'));
+    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), fill);
+    fill.setColor(Skia.Color('rgba(32,58,118,0.45)'));
+    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT * 0.55), fill);
+  }
 
   // Underwater light rays
   fill.setColor(Skia.Color('rgba(255,255,255,0.06)'));
@@ -124,12 +136,14 @@ function drawFrame(
       } else if (t === 2) {
         fill.setColor(Skia.Color('#ff8a65'));
         canvas.drawRect(Skia.XYWHRect(x, y, TILE_SIZE + 1, TILE_SIZE + 1), fill);
-        stroke.setColor(Skia.Color('#c4553a'));
-        stroke.setStrokeWidth(2);
+        fill.setColor(Skia.Color('#c4553a'));
+        canvas.drawRect(Skia.XYWHRect(x, y + TILE_SIZE - 4, TILE_SIZE + 1, 4), fill);
+        stroke.setColor(Skia.Color('#9a3b24'));
+        stroke.setStrokeWidth(1.5);
         canvas.drawRect(Skia.XYWHRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2), stroke);
         if (openTop) {
-          fill.setColor(Skia.Color('#ffb199'));
-          canvas.drawRect(Skia.XYWHRect(x + 2, y + 2, TILE_SIZE - 4, 4), fill);
+          fill.setColor(Skia.Color('#ffc4b0'));
+          canvas.drawRect(Skia.XYWHRect(x + 2, y + 1, TILE_SIZE - 4, 4), fill);
         }
       } else {
         fill.setColor(Skia.Color('#6d7a8c'));
@@ -163,16 +177,20 @@ function drawFrame(
     }
   }
 
-  // Water zones with surface ripples
+  // Water zones with bright surface crest & side borders
   for (let i = 0; i < state.level.water.length; i++) {
     const z = state.level.water[i];
     const x = z.c0 * TILE_SIZE - cx;
     const w = (z.c1 - z.c0) * TILE_SIZE;
     if (x > VIEW_WIDTH || x + w < 0) continue;
-    fill.setColor(Skia.Color('rgba(30,120,235,0.28)'));
-    canvas.drawRect(Skia.XYWHRect(x, 0, w, GROUND_Y), fill);
-    stroke.setColor(Skia.Color('rgba(190,240,255,0.5)'));
-    stroke.setStrokeWidth(2);
+    fill.setColor(Skia.Color('rgba(24,155,245,0.32)'));
+    canvas.drawRect(Skia.XYWHRect(x, 16, w, GROUND_Y - 16), fill);
+    stroke.setColor(Skia.Color('rgba(140,235,255,0.65)'));
+    stroke.setStrokeWidth(2.5);
+    canvas.drawLine(x, 16, x, GROUND_Y, stroke);
+    canvas.drawLine(x + w, 16, x + w, GROUND_Y, stroke);
+    stroke.setColor(Skia.Color('#9ef0ff'));
+    stroke.setStrokeWidth(3);
     builder.reset();
     for (let k = 0; k <= w; k += 24) {
       const wy = 16 + Math.sin(k * 0.05 + tick * 0.07) * 4;
@@ -228,14 +246,24 @@ function drawFrame(
     drawFriendNPC(canvas, fill, stroke, 'coralina', startCoralX, GROUND_Y, tick, false);
   }
 
-  // Goal beacon
+  // Goal: Lantern Pearl Shrine
   const gx = state.level.goalX - cx;
-  if (gx > -60 && gx < VIEW_WIDTH + 60) {
-    fill.setColor(Skia.Color('#7a8697'));
-    canvas.drawRect(Skia.XYWHRect(gx, GROUND_Y - 22, 44, 22), fill);
+  if (gx > -80 && gx < VIEW_WIDTH + 80) {
+    fill.setColor(Skia.Color('#5a687a'));
+    canvas.drawRect(Skia.XYWHRect(gx - 4, GROUND_Y - 22, 52, 22), fill);
+    fill.setColor(Skia.Color('#8294a8'));
+    canvas.drawRect(Skia.XYWHRect(gx + 2, GROUND_Y - 88, 8, 66), fill);
+    canvas.drawRect(Skia.XYWHRect(gx + 34, GROUND_Y - 88, 8, 66), fill);
+    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(gx - 4, GROUND_Y - 98, 52, 14), 6, 6), fill);
+
+    const orbY = GROUND_Y - 56 + Math.sin(tick * 0.06) * 4;
+    fill.setColor(Skia.Color('rgba(125,255,232,0.3)'));
+    canvas.drawCircle(gx + 22, orbY, 24, fill);
     fill.setColor(Skia.Color('#ffd24a'));
-    canvas.drawCircle(gx + 22, GROUND_Y - 56 + Math.sin(tick * 0.06) * 4, 22, fill);
-    drawFriendNPC(canvas, fill, stroke, 'coralina', gx + 54, GROUND_Y, tick, state.mode === 'clear');
+    canvas.drawCircle(gx + 22, orbY, 14, fill);
+    fill.setColor(Skia.Color('#ffffff'));
+    canvas.drawCircle(gx + 17, orbY - 5, 4, fill);
+    drawFriendNPC(canvas, fill, stroke, 'coralina', gx + 58, GROUND_Y, tick, state.mode === 'clear');
   }
 
   // Glowing Pearls (collectibles)
@@ -419,6 +447,16 @@ function drawFrame(
     canvas.drawCircle(bx, bb.y, pulse, stroke);
     fill.setColor(Skia.Color('#ffffff'));
     canvas.drawCircle(bx - 5, bb.y - 5, 3, fill);
+  }
+
+  // Deep Rock lantern glow from player's antenna
+  if (state.levelIndex === 2) {
+    const lx = state.player.x - cx + state.player.w / 2;
+    const ly = state.player.y + 4;
+    fill.setColor(Skia.Color('rgba(255,240,140,0.14)'));
+    canvas.drawCircle(lx, ly, 95, fill);
+    fill.setColor(Skia.Color('rgba(255,245,180,0.16)'));
+    canvas.drawCircle(lx, ly, 48, fill);
   }
 
   // Player (Part-based animation rig)

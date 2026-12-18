@@ -364,45 +364,53 @@ function drawFrame(
     canvas.drawRect(Skia.XYWHRect(jx - 14, j.y + 12, 28, 3), fill);
   }
 
-  // Boss: King Claw
+  // Boss: Robo-Plankton (Crowned Crab Mech + Plankton in dome)
   const b = state.level.boss;
   if (b && !b.dead && (b.active || b.x - cx < VIEW_WIDTH + 80)) {
     const bx = b.x - cx;
     const flash = b.hurtT > 0 && ((b.hurtT >> 2) & 1) === 0;
     const rage = b.hp === 1;
-    const bodyCol = flash ? '#ffffff' : rage ? '#d92218' : '#b3261e';
-    const darkCol = flash ? '#dddddd' : '#6e140f';
+    const bodyCol = flash ? '#ffffff' : rage ? '#dc2626' : '#475569';
+    const darkCol = flash ? '#dddddd' : '#1e293b';
     const w = Math.sin(tick * 0.3) * 2;
-    const face = b.vx > 0 ? 1 : -1;
 
     canvas.save();
     canvas.translate(bx, b.y);
     canvas.scale(2.36, 2.2);
 
+    // Mech shell & claws
     fill.setColor(Skia.Color(bodyCol));
     canvas.drawOval(Skia.XYWHRect(0, 8, 28, 18), fill);
     canvas.drawCircle(-1, 7 - w, 6, fill);
     canvas.drawCircle(29, 7 + w, 6, fill);
 
-    fill.setColor(Skia.Color('#ffffff'));
-    canvas.drawCircle(9, 4, 3.5, fill);
-    canvas.drawCircle(19, 4, 3.5, fill);
-    fill.setColor(Skia.Color('#000000'));
-    canvas.drawCircle(9 + face, 4, 1.8, fill);
-    canvas.drawCircle(19 + face, 4, 1.8, fill);
+    // Glass cockpit + Plankton inside
+    fill.setColor(Skia.Color('rgba(180,235,255,0.4)'));
+    canvas.drawCircle(14, 5, 6.5, fill);
+    fill.setColor(Skia.Color('#22c55e'));
+    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(11, 1, 6, 8), 3, 3), fill);
+    stroke.setColor(Skia.Color('#16a34a'));
+    stroke.setStrokeWidth(1);
+    canvas.drawLine(12.5, 1, 11, -3, stroke);
+    canvas.drawLine(15.5, 1, 17, -3, stroke);
+    // Plankton cyclops eye
+    fill.setColor(Skia.Color('#fef08a'));
+    canvas.drawCircle(14, 4, 2.2, fill);
+    fill.setColor(Skia.Color('#dc2626'));
+    canvas.drawCircle(14, 4, 1.1, fill);
 
-    // Crown
+    // Gold crown
     fill.setColor(Skia.Color(darkCol));
-    canvas.drawRect(Skia.XYWHRect(6, -1, 16, 2), fill);
+    canvas.drawRect(Skia.XYWHRect(6, -2, 16, 2), fill);
     fill.setColor(Skia.Color('#ffd24a'));
     builder.reset();
-    builder.moveTo(6, 0);
-    builder.lineTo(7, -6);
-    builder.lineTo(11, -2);
-    builder.lineTo(14, -8);
-    builder.lineTo(17, -2);
-    builder.lineTo(21, -6);
-    builder.lineTo(22, 0);
+    builder.moveTo(6, -1);
+    builder.lineTo(7, -7);
+    builder.lineTo(11, -3);
+    builder.lineTo(14, -9);
+    builder.lineTo(17, -3);
+    builder.lineTo(21, -7);
+    builder.lineTo(22, -1);
     builder.close();
     canvas.drawPath(builder.build(), fill);
 

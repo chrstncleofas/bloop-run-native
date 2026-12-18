@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { playEngineEvents } from '@/audio/soundManager';
+import { playCharacterVoice, playEngineEvents, preloadAudio } from '@/audio/soundManager';
 import { getCharacterById } from '@/content/characters';
 import { VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
 import { buildLevel } from '@/engine/levelGen';
@@ -87,6 +87,11 @@ export default function GameView({ levelIndex }: GameViewProps) {
   const recordLevelResult = useGameStore((s) => s.recordLevelResult);
   const markMet = useGameStore((s) => s.markMet);
   const selectedChar = getCharacterById(selectedId);
+
+  useEffect(() => {
+    preloadAudio(selectedChar.id);
+    playCharacterVoice(selectedChar.id, 'cheer', soundEnabled);
+  }, [selectedChar.id, soundEnabled]);
 
   const gameStateRef = useRef(createGameState(buildLevel(levelIndex), levelIndex, selectedChar.perk));
   const savedClearRef = useRef(false);

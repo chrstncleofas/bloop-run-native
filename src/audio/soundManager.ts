@@ -43,10 +43,10 @@ const SOUND_SOURCES: Record<SoundKey, number> = {
   win: require('../../assets/audio/win.wav'),
   tap: require('../../assets/audio/tap.wav'),
   jump_spongebob: require('../../assets/audio/jump_spongebob.wav'),
-  cheer_spongebob: require('../../assets/audio/cheer_spongebob.wav'),
+  cheer_spongebob: require('../../assets/audio/cheer_spongebob.mp3'),
   hurt_spongebob: require('../../assets/audio/hurt_spongebob.wav'),
-  jump_patrick: require('../../assets/audio/jump_patrick.wav'),
-  cheer_patrick: require('../../assets/audio/cheer_patrick.wav'),
+  jump_patrick: require('../../assets/audio/jump_patrick.mp3'),
+  cheer_patrick: require('../../assets/audio/cheer_patrick.mp3'),
   hurt_patrick: require('../../assets/audio/hurt_patrick.wav'),
   jump_sandy: require('../../assets/audio/jump_sandy.wav'),
   cheer_sandy: require('../../assets/audio/cheer_sandy.wav'),
@@ -76,20 +76,43 @@ function getPlayer(key: SoundKey): AudioPlayer | null {
   }
 }
 
-function playSound(key: SoundKey): void {
+function playSound(key: SoundKey, interrupt = true): void {
   const player = getPlayer(key);
   if (!player) return;
   try {
-    player
-      .seekTo(0)
-      .then(() => {
-        player.play();
-      })
-      .catch(() => {
-        player.play();
-      });
+    if (!interrupt && player.playing) return;
+    if (player.currentTime <= 0.01) {
+      player.play();
+    } else {
+      player
+        .seekTo(0)
+        .then(() => {
+          player.play();
+        })
+        .catch(() => {
+          player.play();
+        });
+    }
   } catch {
     // Ignore audio playback errors on unsupported environments
+  }
+}
+
+export function preloadAudio(characterId = 'spongebob'): void {
+  const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
+  const keys: SoundKey[] = [
+    'coin',
+    'stomp',
+    'swim',
+    'powerup',
+    'roar',
+    'die',
+    `jump_${id}` as SoundKey,
+    `cheer_${id}` as SoundKey,
+    `hurt_${id}` as SoundKey,
+  ];
+  for (const k of keys) {
+    getPlayer(k);
   }
 }
 
@@ -185,7 +208,11 @@ export function playEngineEvents(
     const ev = events[i];
     if (soundEnabled) {
       const sound = mapEventToSound(ev.type, characterId);
-      if (sound) playSound(sound);
+      if (sound) playSound(sound, !sound.startsWith('cheer_'));
+      if (ev.type === 'stomp' || ev.type === 'powerup' || ev.type === 'boss_hit') {
+        const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
+        playSound(`cheer_${id}` as SoundKey, false);
+      }
     }
     if (hapticsEnabled) {
       triggerHaptic(ev.type);

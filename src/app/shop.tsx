@@ -1,7 +1,7 @@
-import { type ComponentRef, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { playCharacterVoice } from '@/audio/soundManager';
+import { playCharacterVoice, preloadAudio } from '@/audio/soundManager';
 import { ArcadeButton } from '@/components/ArcadeButton';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
@@ -16,6 +16,12 @@ export default function ShopScreen() {
   const bestLevelCleared = useGameStore((s) => s.bestLevelCleared);
   const soundEnabled = useGameStore((s) => s.settings.soundEnabled);
   const buyOrSelectCharacter = useGameStore((s) => s.buyOrSelectCharacter);
+
+  useEffect(() => {
+    for (const ch of PLAYABLE_CHARACTERS) {
+      preloadAudio(ch.id);
+    }
+  }, []);
 
   const [message, setMessage] = useState('Mr. Krabs: Welcome! Spend your Krabby Patties wisely.');
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);

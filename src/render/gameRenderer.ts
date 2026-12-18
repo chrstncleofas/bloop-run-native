@@ -11,6 +11,14 @@ function hashTile(a: number, b: number): number {
   return ((a * 73856093) ^ (b * 19349663)) >>> 0;
 }
 
+const AMBIENT_BUBBLES = Array.from({ length: 24 }, (_, i) => ({
+  x: (i * 97) % VIEW_WIDTH,
+  y: (i * 53) % VIEW_HEIGHT,
+  r: 1.5 + (i % 4),
+  s: 0.25 + (i % 5) * 0.1,
+  f: 0.3 + (i % 4) * 0.12,
+}));
+
 export function renderGamePicture(
   state: GameState,
   characterId: string,
@@ -46,6 +54,19 @@ function drawFrame(
   fill.setColor(Skia.Color('#1a85ba'));
   canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT * 0.45), fill);
 
+  // Underwater light rays
+  fill.setColor(Skia.Color('rgba(255,255,255,0.06)'));
+  for (let i = 0; i < 5; i++) {
+    const rx = (((i * 230 - cx * 0.15 + tick * 0.15) % (VIEW_WIDTH + 300)) + (VIEW_WIDTH + 300)) % (VIEW_WIDTH + 300) - 150;
+    builder.reset();
+    builder.moveTo(rx, 0);
+    builder.lineTo(rx + 60, 0);
+    builder.lineTo(rx - 70, VIEW_HEIGHT);
+    builder.lineTo(rx - 150, VIEW_HEIGHT);
+    builder.close();
+    canvas.drawPath(builder.build(), fill);
+  }
+
   // Far parallax hills
   fill.setColor(Skia.Color('#094570'));
   builder.reset();
@@ -57,6 +78,16 @@ function drawFrame(
   builder.lineTo(VIEW_WIDTH, VIEW_HEIGHT);
   builder.close();
   canvas.drawPath(builder.build(), fill);
+
+  // Ambient rising bubbles
+  stroke.setColor(Skia.Color('rgba(255,255,255,0.35)'));
+  stroke.setStrokeWidth(1);
+  for (let i = 0; i < AMBIENT_BUBBLES.length; i++) {
+    const b = AMBIENT_BUBBLES[i];
+    const bx = (((b.x - cx * b.f) % VIEW_WIDTH) + VIEW_WIDTH) % VIEW_WIDTH;
+    const by = (((b.y - tick * b.s) % VIEW_HEIGHT) + VIEW_HEIGHT) % VIEW_HEIGHT;
+    canvas.drawCircle(bx, by, b.r, stroke);
+  }
 
   // Visible tiles only
   const c0 = Math.max(0, Math.floor(cx / TILE_SIZE));
@@ -102,7 +133,30 @@ function drawFrame(
     }
   }
 
-  // Water zones
+  // Swaying seaweed and reef flowers on exposed ground
+  for (let c = c0; c <= c1; c++) {
+    if (grid[GROUND_ROW][c] !== 1 || grid[GROUND_ROW - 1][c] !== 0) continue;
+    const h = hashTile(c, 99);
+    const sx = c * TILE_SIZE - cx + 16;
+    if (h % 5 === 0) {
+      stroke.setColor(Skia.Color('#2d9e5a'));
+      stroke.setStrokeWidth(3);
+      for (let k = -1; k <= 1; k++) {
+        const sway = Math.sin(tick * 0.06 + c + k) * 5;
+        canvas.drawLine(sx + k * 5, GROUND_Y, sx + k * 5 + sway, GROUND_Y - 30, stroke);
+      }
+    } else if (h % 7 === 0) {
+      stroke.setColor(Skia.Color('#2d9e5a'));
+      stroke.setStrokeWidth(2);
+      canvas.drawLine(sx, GROUND_Y, sx, GROUND_Y - 14, stroke);
+      fill.setColor(Skia.Color(h % 2 === 0 ? '#ff7ab8' : '#ffffff'));
+      canvas.drawCircle(sx, GROUND_Y - 16, 4.5, fill);
+      fill.setColor(Skia.Color('#ffd24a'));
+      canvas.drawCircle(sx, GROUND_Y - 16, 2, fill);
+    }
+  }
+
+  // Water zones with surface ripples
   for (let i = 0; i < state.level.water.length; i++) {
     const z = state.level.water[i];
     const x = z.c0 * TILE_SIZE - cx;
@@ -110,6 +164,15 @@ function drawFrame(
     if (x > VIEW_WIDTH || x + w < 0) continue;
     fill.setColor(Skia.Color('rgba(30,120,235,0.28)'));
     canvas.drawRect(Skia.XYWHRect(x, 0, w, GROUND_Y), fill);
+    stroke.setColor(Skia.Color('rgba(190,240,255,0.5)'));
+    stroke.setStrokeWidth(2);
+    builder.reset();
+    for (let k = 0; k <= w; k += 24) {
+      const wy = 16 + Math.sin(k * 0.05 + tick * 0.07) * 4;
+      if (k === 0) builder.moveTo(x + k, wy);
+      else builder.lineTo(x + k, wy);
+    }
+    canvas.drawPath(builder.build(), stroke);
   }
 
   // Pearls

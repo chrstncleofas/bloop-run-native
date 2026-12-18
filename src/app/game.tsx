@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { playEngineEvents } from '@/audio/soundManager';
 import { getCharacterById } from '@/content/characters';
 import { VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
 import { buildLevel } from '@/engine/levelGen';
@@ -19,6 +20,9 @@ interface HudSnapshot {
   lives: number;
   pearls: number;
   mode: PlayMode;
+  progress: number;
+  bossActive: boolean;
+  bossHp: number;
 }
 
 export default function GameScreen() {
@@ -36,9 +40,12 @@ export default function GameScreen() {
   }, [paused]);
 
   const selectedId = useGameStore((s) => s.selectedId);
+  const soundEnabled = useGameStore((s) => s.settings.soundEnabled);
+  const hapticsEnabled = useGameStore((s) => s.settings.hapticsEnabled);
   const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
   const addPearls = useGameStore((s) => s.addPearls);
   const markLevelCleared = useGameStore((s) => s.markLevelCleared);
+  const markMet = useGameStore((s) => s.markMet);
   const selectedChar = getCharacterById(selectedId);
 
   const gameStateRef = useRef(createGameState(buildLevel(levelIndex), levelIndex, selectedChar.perk));
@@ -70,6 +77,9 @@ export default function GameScreen() {
     lives: 3,
     pearls: 0,
     mode: 'play',
+    progress: 0,
+    bossActive: false,
+    bossHp: 3,
   });
 
   const emptyPicture = useMemo(() => {
@@ -134,22 +144,34 @@ export default function GameScreen() {
       if (!pausedRef.current) {
         const events = stepGame(state, inputRef.current, dt);
         inputRef.current.jumpJustPressed = false;
+        playEngineEvents(events, soundEnabled, hapticsEnabled);
 
         for (let i = 0; i < events.length; i++) {
           if (events[i].type === 'coin') {
             addPearls(1);
+          } else if (events[i].type === 'checkpoint') {
+            markMet(['pip']);
+          } else if (events[i].type === 'roar') {
+            markMet(state.level.boss?.active ? ['king_claw'] : ['gloom_maw']);
           } else if (events[i].type === 'win' && !savedClearRef.current) {
             savedClearRef.current = true;
             markLevelCleared(levelIndex + 1);
           }
         }
 
+        const pct = Math.min(100, Math.max(0, Math.round((state.player.x / state.level.goalX) * 100)));
+        const bActive = Boolean(state.level.boss?.active && !state.level.boss?.dead);
+        const bHp = state.level.boss?.hp ?? 0;
+
         setHud((prev) => {
           if (
             prev.hearts === state.hearts &&
             prev.lives === state.lives &&
             prev.pearls === state.pearlsLevel &&
-            prev.mode === state.mode
+            prev.mode === state.mode &&
+            prev.progress === pct &&
+            prev.bossActive === bActive &&
+            prev.bossHp === bHp
           ) {
             return prev;
           }
@@ -158,6 +180,9 @@ export default function GameScreen() {
             lives: state.lives,
             pearls: state.pearlsLevel,
             mode: state.mode,
+            progress: pct,
+            bossActive: bActive,
+            bossHp: bHp,
           };
         });
       }
@@ -167,7 +192,17 @@ export default function GameScreen() {
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [pictureSV, selectedChar.id, reduceMotion, addPearls, markLevelCleared, levelIndex]);
+  }, [
+    pictureSV,
+    selectedChar.id,
+    reduceMotion,
+    soundEnabled,
+    hapticsEnabled,
+    addPearls,
+    markLevelCleared,
+    markMet,
+    levelIndex,
+  ]);
 
   return (
     <View style={styles.container}>
@@ -186,8 +221,13 @@ export default function GameScreen() {
         pointerEvents="box-none"
       >
         <Text style={styles.hudText}>
-          Hearts: {hud.hearts}  |  Lives: {hud.lives}  |  Pearls: {hud.pearls}
+          Hearts: {hud.hearts}  |  Lives: {hud.lives}  |  Pearls: {hud.pearls}  |  {hud.progress}%
         </Text>
+        {hud.bossActive && (
+          <View style={styles.bossBar}>
+            <Text style={styles.bossLabel}>KING CLAW: {'*'.repeat(Math.max(0, hud.bossHp))}</Text>
+          </View>
+        )}
         <Pressable
           style={styles.pauseBtn}
           onPress={() => {
@@ -245,7 +285,15 @@ export default function GameScreen() {
                   levelIndex,
                   selectedChar.perk
                 );
-                setHud({ hearts: 3, lives: 3, pearls: 0, mode: 'play' });
+                setHud({
+                  hearts: 3,
+                  lives: 3,
+                  pearls: 0,
+                  mode: 'play',
+                  progress: 0,
+                  bossActive: false,
+                  bossHp: 3,
+                });
               }}
             >
               <Text style={styles.modalBtnText}>TRY AGAIN</Text>
@@ -270,6 +318,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   hudText: { color: '#ffffff', fontWeight: '900', fontSize: 15 },
+  bossBar: {
+    backgroundColor: 'rgba(179,38,30,0.85)',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ffd24a',
+  },
+  bossLabel: { color: '#ffe033', fontWeight: '900', fontSize: 13 },
   pauseBtn: {
     backgroundColor: 'rgba(0,0,0,0.45)',
     paddingHorizontal: 14,

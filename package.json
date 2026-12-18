@@ -54,7 +54,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "verify": "node ./scripts/verify.mjs"
   },
   "jest": {
     "preset": "jest-expo",

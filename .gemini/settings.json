@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "tians-world-studio": {
+      "command": "node",
+      "args": [
+        "C:/Users/Christian/Desktop/Projects/tians-world-agent/dist-mcp/mcp-server.mjs"
+      ]
+    }
+  },
+  "hooks": {
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "name": "game-workflow",
+            "type": "command",
+            "command": "node scripts/agent-context.mjs --gemini",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}

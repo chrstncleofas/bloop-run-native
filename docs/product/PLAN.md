@@ -61,4 +61,4 @@ src/
 - **Phase 6:** Zustand store, AsyncStorage persistence + schema migration, shop, character selection, perks + tests (double purchase, corrupt save).
 - **Phase 7:** Part-based character rig, all animation states & transitions, friends (Marlo, Pip, Coralina), gallery screen + animation state tests.
 - **Phase 8:** World effects (parallax, swaying plants, light rays, bubbles, ripples, splash, dust, sparkles, screen shake, reduce motion), generated WAV audio effects, haptics, performance pass.
-- **Phase 9:** App icon, adaptive icon, splash screen, `eas.json` (`preview` APK profile), `README.md`, `ASSETS.md`, store listing & privacy policy drafts.
+- **Phase 9:** App icon, adaptive icon, splash screen, `eas.json` (`preview` APK profile), `README.md`, `docs/product/ASSETS.md`, store listing & privacy policy drafts.

@@ -63,7 +63,9 @@ const BGM_SOURCE = require('../../assets/audio/bgm_bikini.wav');
 
 const CHAR_IDS = new Set(['spongebob', 'patrick', 'sandy', 'squidward', 'krabs']);
 const players: Partial<Record<SoundKey, AudioPlayer>> = {};
+const capTimers: Partial<Record<SoundKey, ReturnType<typeof setTimeout>>> = {};
 let bgmPlayer: AudioPlayer | null = null;
+let lastInGameCheerMs = 0;
 
 function getPlayer(key: SoundKey): AudioPlayer | null {
   if (players[key]) return players[key] ?? null;
@@ -76,22 +78,41 @@ function getPlayer(key: SoundKey): AudioPlayer | null {
   }
 }
 
-function playSound(key: SoundKey, interrupt = true): void {
+function clearCapTimer(key: SoundKey): void {
+  const t = capTimers[key];
+  if (t) {
+    clearTimeout(t);
+    delete capTimers[key];
+  }
+}
+
+function playSound(key: SoundKey, interrupt = true, maxDurationMs?: number): void {
   const player = getPlayer(key);
   if (!player) return;
   try {
     if (!interrupt && player.playing) return;
-    if (player.currentTime <= 0.01) {
+    clearCapTimer(key);
+    const startAndCap = () => {
       player.play();
+      if (maxDurationMs && maxDurationMs > 0) {
+        capTimers[key] = setTimeout(() => {
+          delete capTimers[key];
+          try {
+            if (player.playing) player.pause();
+            player.seekTo(0).catch(() => {});
+          } catch {
+            // Ignore cleanup errors
+          }
+        }, maxDurationMs);
+      }
+    };
+    if (player.currentTime <= 0.01) {
+      startAndCap();
     } else {
       player
         .seekTo(0)
-        .then(() => {
-          player.play();
-        })
-        .catch(() => {
-          player.play();
-        });
+        .then(startAndCap)
+        .catch(startAndCap);
     }
   } catch {
     // Ignore audio playback errors on unsupported environments
@@ -108,6 +129,7 @@ export function stopAllVoices(): void {
       key === 'die' ||
       key === 'win'
     ) {
+      clearCapTimer(key);
       const p = players[key];
       if (!p) continue;
       try {
@@ -163,12 +185,13 @@ export function playButtonTap(soundEnabled: boolean): void {
 export function playCharacterVoice(
   characterId: string,
   kind: 'jump' | 'cheer' | 'hurt',
-  soundEnabled: boolean
+  soundEnabled: boolean,
+  maxDurationMs = 1500
 ): void {
   if (!soundEnabled) return;
   const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
   stopAllVoices();
-  playSound(`${kind}_${id}` as SoundKey);
+  playSound(`${kind}_${id}` as SoundKey, true, kind === 'cheer' ? maxDurationMs : undefined);
 }
 
 function mapEventToSound(type: EngineEventType, characterId: string): SoundKey | null {
@@ -234,10 +257,25 @@ export function playEngineEvents(
         stopAllVoices();
       }
       const sound = mapEventToSound(ev.type, characterId);
-      if (sound) playSound(sound, !sound.startsWith('cheer_'));
+      if (sound) {
+        if (sound.startsWith('cheer_')) {
+          const isVictory = ev.type === 'win' || ev.type === 'boss_defeat';
+          const now = Date.now();
+          if (isVictory || now - lastInGameCheerMs >= 4500) {
+            lastInGameCheerMs = now;
+            playSound(sound, isVictory, isVictory ? 2400 : 1200);
+          }
+        } else {
+          playSound(sound, true);
+        }
+      }
       if (ev.type === 'powerup' || ev.type === 'boss_hit') {
-        const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
-        playSound(`cheer_${id}` as SoundKey, false);
+        const now = Date.now();
+        if (now - lastInGameCheerMs >= 4500) {
+          lastInGameCheerMs = now;
+          const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
+          playSound(`cheer_${id}` as SoundKey, false, 1200);
+        }
       }
     }
     if (hapticsEnabled) {

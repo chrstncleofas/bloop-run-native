@@ -1,55 +1,18 @@
 import {
   FIXED_DT_MS,
+  GRAVITY,
   GROUND_ROW,
   GROUND_Y,
   MAX_FRAME_DT_MS,
-  ROWS,
+  SPEED_BOLT_DURATION,
   TILE_SIZE,
   VIEW_WIDTH,
 } from '@/content/tuning';
-import { LEVELS } from '@/content/levels';
 import type { CharacterPerk } from '@/content/characters';
+import { stepChaser } from '@/engine/chaser';
+import { addPopup, stepEnemies } from '@/engine/enemies';
 import { createPlayer, stepPlayer } from '@/engine/playerStep';
 import type { EngineEvent, GameInput, GameState, LevelData } from '@/engine/types';
-
-export function createTestLevel(): LevelData {
-  const length = 60;
-  const grid: Uint8Array[] = [];
-  for (let r = 0; r < ROWS; r++) {
-    grid.push(new Uint8Array(length));
-  }
-  for (let c = 0; c < length; c++) {
-    if (c >= 18 && c <= 20) continue; // small gap
-    for (let r = GROUND_ROW; r < ROWS; r++) {
-      grid[r][c] = 1;
-    }
-  }
-  // Stepping platform
-  grid[9][24] = 2;
-  grid[9][25] = 2;
-  grid[9][26] = 2;
-
-  return {
-    cfg: LEVELS[0],
-    length,
-    grid,
-    crabs: [],
-    urchins: [],
-    jellies: [],
-    eels: [],
-    pearls: [
-      { x: 10 * TILE_SIZE + 16, y: GROUND_Y - 36, got: false, ph: 0 },
-      { x: 19 * TILE_SIZE + 16, y: GROUND_Y - 96, got: false, ph: 1 },
-      { x: 25 * TILE_SIZE + 16, y: 9 * TILE_SIZE - 20, got: false, ph: 2 },
-    ],
-    water: [{ c0: 32, c1: 44 }],
-    checkpoints: [{ x: 28 * TILE_SIZE, y: GROUND_Y, on: false }],
-    items: [],
-    boss: null,
-    spawn: { x: 4 * TILE_SIZE, y: GROUND_Y - 30 },
-    goalX: (length - 6) * TILE_SIZE,
-  };
-}
 
 export function createGameState(
   level: LevelData,
@@ -81,6 +44,32 @@ export function createGameState(
   };
 }
 
+export function respawnAtCheckpoint(state: GameState): void {
+  const b = state.level.boss;
+  if (b && !b.dead) {
+    b.active = false;
+    b.hp = b.maxHp;
+    b.x = (state.level.length - 16) * TILE_SIZE;
+    b.y = GROUND_Y - b.h;
+    b.vx = 1.3;
+    b.vy = 0;
+    b.hurtT = 0;
+    b.intro = 0;
+    b.onGnd = true;
+    for (let r = 0; r < GROUND_ROW; r++) {
+      state.level.grid[r][b.gateC] = 0;
+    }
+  }
+
+  state.player = createPlayer(state.checkpoint, state.perk);
+  state.hearts = 3;
+  state.chaser.x = state.checkpoint.x - 480;
+  state.chaser.v = state.level.cfg.chaseSpeed;
+  state.lvTime = Math.max(0, state.level.cfg.chaseDelay - 60);
+  state.mode = 'play';
+  state.modeSteps = 0;
+}
+
 function spawnParticle(
   state: GameState,
   x: number,
@@ -109,7 +98,6 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
   state.tick++;
   state.modeSteps++;
 
-  // Update particles
   for (let i = state.parts.length - 1; i >= 0; i--) {
     const q = state.parts[i];
     q.life++;
@@ -121,18 +109,14 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     } else {
       q.vy += 0.12;
     }
-    if (q.life >= q.max) {
-      state.parts.splice(i, 1);
-    }
+    if (q.life >= q.max) state.parts.splice(i, 1);
   }
 
   for (let i = state.pops.length - 1; i >= 0; i--) {
     const q = state.pops[i];
     q.t++;
     q.y -= 0.6;
-    if (q.t >= 60) {
-      state.pops.splice(i, 1);
-    }
+    if (q.t >= 60) state.pops.splice(i, 1);
   }
 
   if (state.shake > 0) {
@@ -140,10 +124,28 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     if (state.shake < 0.2) state.shake = 0;
   }
 
+  if (state.mode === 'dying') {
+    state.player.vy += GRAVITY;
+    state.player.y += state.player.vy;
+    state.player.anim += 0.3;
+    if (state.modeSteps > 75) {
+      if (state.lives <= 0) {
+        state.mode = 'gameover';
+        state.modeSteps = 0;
+      } else {
+        respawnAtCheckpoint(state);
+      }
+    }
+    return;
+  }
+
   if (state.mode !== 'play') return;
 
   state.lvTime++;
   const p = state.player;
+  const spawner = (x: number, y: number, kind: 'bubble' | 'spark' | 'puff', col: string, count: number) =>
+    spawnParticle(state, x, y, kind, col, count);
+
   stepPlayer(
     p,
     state.level,
@@ -152,17 +154,40 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     state.tick,
     events,
     () => {
+      if (state.mode !== 'play') return;
       state.lives--;
       state.mode = 'dying';
       state.modeSteps = 0;
       p.vy = -9;
       p.vx = 0;
+      state.shake = 10;
       events.push({ type: 'die', x: p.x, y: p.y });
     },
-    (x, y, kind, col, count) => spawnParticle(state, x, y, kind, col, count)
+    spawner
   );
 
-  // Collectibles
+  stepEnemies(state, input, events, spawner);
+  stepChaser(state, events);
+
+  // Power-ups
+  for (let i = 0; i < state.level.items.length; i++) {
+    const it = state.level.items[i];
+    if (it.got) continue;
+    if (Math.abs(p.x + p.w / 2 - it.x) > 22 || Math.abs(p.y + p.h / 2 - it.y) > 26) continue;
+    it.got = true;
+    events.push({ type: 'powerup', x: it.x, y: it.y });
+    if (it.type === 'shield') {
+      p.shield = true;
+      addPopup(state, p.x - 30, p.y - 26, 'BUBBLE SHIELD!', '#bfefff');
+      spawner(it.x, it.y, 'bubble', '#bfefff', 10);
+    } else {
+      p.speedT = SPEED_BOLT_DURATION;
+      addPopup(state, p.x - 24, p.y - 26, 'SPEED BOOST!', '#ffe033');
+      spawner(it.x, it.y, 'spark', '#ffe033', 10);
+    }
+  }
+
+  // Pearls
   for (let i = 0; i < state.level.pearls.length; i++) {
     const pearl = state.level.pearls[i];
     if (pearl.got) continue;
@@ -171,15 +196,32 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
       state.pearlsLevel++;
       state.pearlsTotal++;
       events.push({ type: 'coin', x: pearl.x, y: pearl.y });
-      spawnParticle(state, pearl.x, pearl.y, 'spark', '#ffd24a', 5);
+      spawner(pearl.x, pearl.y, 'spark', '#ffd24a', 5);
+      if (state.pearlsTotal % 25 === 0) {
+        state.lives++;
+        events.push({ type: '1up', x: p.x, y: p.y - 20 });
+        addPopup(state, p.x - 10, p.y - 24, '1UP!', '#7dff7d');
+      }
+    }
+  }
+
+  // Checkpoints
+  for (let i = 0; i < state.level.checkpoints.length; i++) {
+    const cp = state.level.checkpoints[i];
+    if (!cp.on && p.x > cp.x) {
+      cp.on = true;
+      state.checkpoint = { x: cp.x, y: cp.y - 30 };
+      events.push({ type: 'checkpoint', x: cp.x, y: cp.y - 40 });
+      addPopup(state, cp.x - 30, cp.y - 90, 'CHECKPOINT!', '#7dffe8');
     }
   }
 
   // Goal
-  if (p.x + p.w > state.level.goalX + 10) {
+  if (p.x + p.w > state.level.goalX + 10 && state.mode === 'play') {
     state.mode = 'clear';
     state.modeSteps = 0;
     events.push({ type: 'win', x: state.level.goalX, y: GROUND_Y - 40 });
+    spawner(state.level.goalX + 20, GROUND_Y - 80, 'spark', '#ffd24a', 30);
   }
 
   // Camera
@@ -195,11 +237,7 @@ export function stepGame(state: GameState, input: GameInput, dtMs: number): Engi
   let firstStep = true;
 
   while (state.accumulatorMs >= FIXED_DT_MS) {
-    stepFixed(
-      state,
-      firstStep ? input : { ...input, jumpJustPressed: false },
-      events
-    );
+    stepFixed(state, firstStep ? input : { ...input, jumpJustPressed: false }, events);
     firstStep = false;
     state.accumulatorMs -= FIXED_DT_MS;
   }

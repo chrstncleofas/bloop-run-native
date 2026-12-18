@@ -6,7 +6,8 @@ import { AppState, BackHandler, Pressable, StyleSheet, Text, useWindowDimensions
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
-import { createGameState, createTestLevel, stepGame } from '@/engine/step';
+import { buildLevel } from '@/engine/levelGen';
+import { createGameState, stepGame } from '@/engine/step';
 import type { GameInput, PlayMode } from '@/engine/types';
 import { TouchControls } from '@/input/TouchControls';
 import { renderGamePicture } from '@/render/gameRenderer';
@@ -32,7 +33,7 @@ export default function GameScreen() {
     pausedRef.current = paused;
   }, [paused]);
 
-  const gameStateRef = useRef(createGameState(createTestLevel(), levelIndex, 'none'));
+  const gameStateRef = useRef(createGameState(buildLevel(levelIndex), levelIndex, 'none'));
   const inputRef = useRef<GameInput>({
     left: false,
     right: false,
@@ -209,6 +210,27 @@ export default function GameScreen() {
           <Pressable style={styles.modalBtn} onPress={() => router.back()}>
             <Text style={styles.modalBtnText}>CONTINUE</Text>
           </Pressable>
+        </View>
+      )}
+
+      {hud.mode === 'gameover' && (
+        <View style={styles.modal}>
+          <Text style={styles.modalTitle}>CAUGHT!</Text>
+          <Text style={styles.modalSub}>Out of lives</Text>
+          <View style={styles.modalRow}>
+            <Pressable
+              style={styles.modalBtn}
+              onPress={() => {
+                gameStateRef.current = createGameState(buildLevel(levelIndex), levelIndex, 'none');
+                setHud({ hearts: 3, lives: 3, pearls: 0, mode: 'play' });
+              }}
+            >
+              <Text style={styles.modalBtnText}>TRY AGAIN</Text>
+            </Pressable>
+            <Pressable style={styles.modalBtnSecondary} onPress={() => router.back()}>
+              <Text style={styles.modalBtnText}>QUIT</Text>
+            </Pressable>
+          </View>
         </View>
       )}
     </View>

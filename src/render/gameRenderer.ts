@@ -125,6 +125,24 @@ function drawFrame(
     canvas.drawCircle(px - 2.5, pearl.y + bob - 2.5, 2.2, fill);
   }
 
+  // Checkpoints
+  for (let i = 0; i < state.level.checkpoints.length; i++) {
+    const cp = state.level.checkpoints[i];
+    const x = cp.x - cx;
+    if (x < -40 || x > VIEW_WIDTH + 40) continue;
+    fill.setColor(Skia.Color('#c9d6e3'));
+    canvas.drawRect(Skia.XYWHRect(x - 2, cp.y - 72, 4, 72), fill);
+    fill.setColor(Skia.Color(cp.on ? '#4cd964' : '#ff5a3c'));
+    builder.reset();
+    builder.moveTo(x + 2, cp.y - 72);
+    builder.lineTo(x + 34 + Math.sin(tick * 0.12) * 3, cp.y - 62);
+    builder.lineTo(x + 2, cp.y - 50);
+    builder.close();
+    canvas.drawPath(builder.build(), fill);
+    fill.setColor(Skia.Color('#ffffff'));
+    canvas.drawCircle(x, cp.y - 74, 4, fill);
+  }
+
   // Goal beacon
   const gx = state.level.goalX - cx;
   if (gx > -60 && gx < VIEW_WIDTH + 60) {
@@ -132,6 +150,113 @@ function drawFrame(
     canvas.drawRect(Skia.XYWHRect(gx, GROUND_Y - 22, 44, 22), fill);
     fill.setColor(Skia.Color('#ffd24a'));
     canvas.drawCircle(gx + 22, GROUND_Y - 56 + Math.sin(tick * 0.06) * 4, 22, fill);
+  }
+
+  // Power-up items
+  for (let i = 0; i < state.level.items.length; i++) {
+    const it = state.level.items[i];
+    if (it.got) continue;
+    const ix = it.x - cx;
+    if (ix < -40 || ix > VIEW_WIDTH + 40) continue;
+    const iy = it.y + Math.sin(tick * 0.08 + it.x) * 3;
+    fill.setColor(Skia.Color('rgba(255,255,255,0.18)'));
+    canvas.drawCircle(ix, iy, 19, fill);
+    if (it.type === 'shield') {
+      fill.setColor(Skia.Color('rgba(120,220,255,0.48)'));
+      canvas.drawCircle(ix, iy, 13, fill);
+      stroke.setColor(Skia.Color('#bfefff'));
+      stroke.setStrokeWidth(2.5);
+      canvas.drawCircle(ix, iy, 13, stroke);
+    } else {
+      fill.setColor(Skia.Color('#ffb21e'));
+      canvas.drawCircle(ix, iy, 13, fill);
+      fill.setColor(Skia.Color('#ffffff'));
+      builder.reset();
+      builder.moveTo(ix + 2, iy - 9);
+      builder.lineTo(ix - 6, iy + 2);
+      builder.lineTo(ix - 1, iy + 2);
+      builder.lineTo(ix - 3, iy + 10);
+      builder.lineTo(ix + 6, iy - 2);
+      builder.lineTo(ix + 1, iy - 2);
+      builder.close();
+      canvas.drawPath(builder.build(), fill);
+    }
+  }
+
+  // Crabs
+  for (let i = 0; i < state.level.crabs.length; i++) {
+    const c = state.level.crabs[i];
+    if (c.deadSteps >= 40) continue;
+    const x = c.x - cx;
+    if (x < -60 || x > VIEW_WIDTH + 60) continue;
+    canvas.save();
+    canvas.translate(x, c.y);
+    if (c.deadSteps > 0) {
+      canvas.translate(0, 18);
+      canvas.scale(1, 0.3);
+    }
+    const w = Math.sin(tick * 0.3 + c.x) * 2;
+    fill.setColor(Skia.Color('#e5392b'));
+    canvas.drawOval(Skia.XYWHRect(0, 8, 28, 18), fill);
+    canvas.drawCircle(-1, 9 - w, 5, fill);
+    canvas.drawCircle(29, 9 + w, 5, fill);
+    fill.setColor(Skia.Color('#ffffff'));
+    canvas.drawCircle(9, 4, 3.5, fill);
+    canvas.drawCircle(19, 4, 3.5, fill);
+    fill.setColor(Skia.Color('#000000'));
+    canvas.drawCircle(c.vx > 0 ? 10 : 8, 4, 1.6, fill);
+    canvas.drawCircle(c.vx > 0 ? 20 : 18, 4, 1.6, fill);
+    canvas.restore();
+  }
+
+  // Urchins
+  for (let i = 0; i < state.level.urchins.length; i++) {
+    const u = state.level.urchins[i];
+    const ux = u.x - cx + 12;
+    if (ux < -30 || ux > VIEW_WIDTH + 30) continue;
+    const uy = u.y + 12;
+    stroke.setColor(Skia.Color('#4a1d7a'));
+    stroke.setStrokeWidth(2.5);
+    for (let k = 0; k < 12; k++) {
+      const a = k * 0.5236;
+      canvas.drawLine(ux + Math.cos(a) * 7, uy + Math.sin(a) * 7, ux + Math.cos(a) * 13, uy + Math.sin(a) * 13, stroke);
+    }
+    fill.setColor(Skia.Color('#8f3fd1'));
+    canvas.drawCircle(ux, uy, 9, fill);
+    fill.setColor(Skia.Color('#ffffff'));
+    canvas.drawCircle(ux - 3, uy - 2, 2.2, fill);
+    canvas.drawCircle(ux + 3, uy - 2, 2.2, fill);
+  }
+
+  // Jellyfish
+  for (let i = 0; i < state.level.jellies.length; i++) {
+    const j = state.level.jellies[i];
+    const jx = j.x - cx + 13;
+    if (jx < -30 || jx > VIEW_WIDTH + 30) continue;
+    stroke.setColor(Skia.Color('rgba(255,150,210,0.9)'));
+    stroke.setStrokeWidth(2.2);
+    for (let k = -2; k <= 2; k++) {
+      const sway = Math.sin(tick * 0.15 + k) * 3;
+      canvas.drawLine(jx + k * 5, j.y + 14, jx + k * 5 + sway, j.y + 30, stroke);
+    }
+    fill.setColor(Skia.Color('#ff7ab8'));
+    canvas.drawOval(Skia.XYWHRect(jx - 14, j.y, 28, 16), fill);
+    fill.setColor(Skia.Color('#c0307a'));
+    canvas.drawRect(Skia.XYWHRect(jx - 14, j.y + 12, 28, 3), fill);
+  }
+
+  // Darting Eels
+  for (let i = 0; i < state.level.eels.length; i++) {
+    const e = state.level.eels[i];
+    const ex = e.x - cx;
+    if (ex < -50 || ex > VIEW_WIDTH + 50) continue;
+    const warnFlash = e.state === 'warn' && ((tick >> 2) & 1) === 0;
+    fill.setColor(Skia.Color(warnFlash ? '#ffe033' : '#48b89f'));
+    canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(ex, e.y, e.w, e.h), 8, 8), fill);
+    fill.setColor(Skia.Color('#ffffff'));
+    canvas.drawCircle(e.dir > 0 ? ex + e.w - 8 : ex + 8, e.y + 6, 3, fill);
+    fill.setColor(Skia.Color('#14304a'));
+    canvas.drawCircle(e.dir > 0 ? ex + e.w - 7 : ex + 7, e.y + 6, 1.5, fill);
   }
 
   // Player (basic Phase 3 shape, upgraded to full rig in Phase 7)
@@ -156,6 +281,56 @@ function drawFrame(
     canvas.drawCircle(-1.5, 9.2, 2, fill);
     canvas.drawCircle(7, 9.2, 2, fill);
     canvas.restore();
+  }
+
+  // Shield bubble around player
+  if (p.shield) {
+    const r = 22 + Math.sin(tick * 0.15) * 1.5;
+    fill.setColor(Skia.Color('rgba(120,220,255,0.22)'));
+    canvas.drawCircle(p.x - cx + p.w / 2, p.y + p.h / 2, r, fill);
+    stroke.setColor(Skia.Color('rgba(200,245,255,0.9)'));
+    stroke.setStrokeWidth(2);
+    canvas.drawCircle(p.x - cx + p.w / 2, p.y + p.h / 2, r, stroke);
+  }
+
+  // Gloom Maw chaser
+  const fx = state.chaser.x - cx;
+  if (fx >= -60) {
+    fill.setColor(Skia.Color('#2d0e54'));
+    builder.reset();
+    builder.moveTo(fx - 360, -20);
+    for (let y = -20; y <= VIEW_HEIGHT + 20; y += 28) {
+      builder.lineTo(fx - 14 + Math.sin(y * 0.08 + tick * 0.1) * 8, y);
+    }
+    builder.lineTo(fx - 360, VIEW_HEIGHT + 20);
+    builder.close();
+    canvas.drawPath(builder.build(), fill);
+
+    fill.setColor(Skia.Color('#f4f0e0'));
+    for (let y = 0; y < VIEW_HEIGHT; y += 28) {
+      builder.reset();
+      builder.moveTo(fx - 14, y);
+      builder.lineTo(fx + 20 + (y % 56 === 0 ? 8 : 0), y + 14);
+      builder.lineTo(fx - 14, y + 28);
+      builder.close();
+      canvas.drawPath(builder.build(), fill);
+    }
+
+    const eyeYs = [90, 190, 300];
+    for (let i = 0; i < eyeYs.length; i++) {
+      const ey = eyeYs[i];
+      const ex = fx - 70 - (i === 1 ? 20 : 0);
+      fill.setColor(Skia.Color('#ffe94a'));
+      canvas.drawOval(Skia.XYWHRect(ex - 22, ey - 17, 44, 34), fill);
+      fill.setColor(Skia.Color('#c00018'));
+      canvas.drawCircle(ex + 8, ey + 1, 8, fill);
+      fill.setColor(Skia.Color('#000000'));
+      canvas.drawCircle(ex + 10, ey + 1, 3.5, fill);
+    }
+  } else if (state.lvTime > state.level.cfg.chaseDelay) {
+    const a = Math.min(0.45, (1 + fx / 500) * 0.45) * (0.7 + 0.3 * Math.sin(tick * 0.3));
+    fill.setColor(Skia.Color(`rgba(255,0,40,${a.toFixed(2)})`));
+    canvas.drawRect(Skia.XYWHRect(0, 0, 48, VIEW_HEIGHT), fill);
   }
 
   // Particles

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArcadeButton } from '@/components/ArcadeButton';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -15,6 +16,23 @@ export default function ShopScreen() {
   const buyOrSelectCharacter = useGameStore((s) => s.buyOrSelectCharacter);
 
   const [message, setMessage] = useState('Mr. Krabs: Welcome! Spend your Krabby Patties wisely.');
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const viewWRef = useRef(0);
+  const contentWRef = useRef(0);
+  const [scrollX, setScrollX] = useState(0);
+  const [maxScroll, setMaxScroll] = useState(200);
+
+  const updateMax = () => {
+    if (contentWRef.current > 0 && viewWRef.current > 0) {
+      setMaxScroll(Math.max(0, contentWRef.current - viewWRef.current));
+    }
+  };
+
+  const scrollBy = (delta: number) => {
+    const next = Math.max(0, Math.min(maxScroll, scrollX + delta));
+    setScrollX(next);
+    scrollRef.current?.scrollTo({ x: next, animated: true });
+  };
 
   const handlePress = (charId: string, name: string, reqLevel: number, cost: number) => {
     const res = buyOrSelectCharacter(charId);
@@ -35,7 +53,22 @@ export default function ShopScreen() {
       />
 
       <View style={styles.scrollArea}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onLayout={(e) => {
+            viewWRef.current = e.nativeEvent.layout.width;
+            updateMax();
+          }}
+          onContentSizeChange={(w) => {
+            contentWRef.current = w;
+            updateMax();
+          }}
+          onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
+          contentContainerStyle={styles.list}
+        >
           {PLAYABLE_CHARACTERS.map((ch) => {
             const owned = ownedIds.includes(ch.id);
             const selected = selectedId === ch.id;
@@ -79,9 +112,29 @@ export default function ShopScreen() {
             );
           })}
         </ScrollView>
-        <View style={styles.scrollCue} pointerEvents="none">
-          <Text style={styles.scrollCueText}>{'>'}</Text>
-        </View>
+        {scrollX > 8 && (
+          <View style={styles.arrowLeft}>
+            <ArcadeButton
+              label="<"
+              variant="gold"
+              onPress={() => scrollBy(-280)}
+              style={styles.arrowBtn}
+              accessibilityLabel="Scroll shop left"
+            />
+          </View>
+        )}
+        {scrollX < maxScroll - 8 && (
+          <View style={styles.arrowRight}>
+            <ArcadeButton
+              label=">"
+              variant="gold"
+              pulse
+              onPress={() => scrollBy(280)}
+              style={styles.arrowBtn}
+              accessibilityLabel="Scroll shop right"
+            />
+          </View>
+        )}
       </View>
 
       <View style={styles.msgBar}>
@@ -129,24 +182,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   priceHint: { color: '#ffd1ff', fontSize: 11, fontWeight: '800' },
-  scrollCue: {
-    position: 'absolute',
-    right: 0,
-    width: 28,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: 'rgba(4,22,44,0.8)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  scrollCueText: { color: '#ffe033', fontSize: 18, fontWeight: '900' },
+  arrowLeft: { position: 'absolute', left: 0, zIndex: 5 },
+  arrowRight: { position: 'absolute', right: 0, zIndex: 5 },
+  arrowBtn: { minWidth: 48, minHeight: 54, paddingHorizontal: 14, borderRadius: 16 },
   cardSelected: { borderColor: '#ffe93b', backgroundColor: 'rgba(255,233,59,0.16)' },
   cardLocked: { opacity: 0.6 },
   name: { color: '#ffffff', fontSize: 18, fontWeight: '900' },
   perk: { color: '#cfefff', fontSize: 12, textAlign: 'center', fontWeight: '600' },
-  statusPill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999 },
+  statusPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: '#111827',
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(0,0,0,0.45)',
+  },
   pillSel: { backgroundColor: '#eab308' },
   pillOwned: { backgroundColor: '#16a34a' },
   pillBuy: { backgroundColor: '#2563eb' },

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArcadeButton } from '@/components/ArcadeButton';
 import { CartoonPortrait } from '@/components/CartoonPortrait';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { getCharacterById } from '@/content/characters';
@@ -100,32 +101,19 @@ export default function TitleScreen() {
 
         <View style={styles.row}>
           <Animated.View style={playStyle}>
-            <Pressable
-              style={({ pressed }) => [styles.primaryBtn, pressed && styles.btnPressed]}
+            <ArcadeButton
+              variant="primary"
+              pulse
               onPress={() => router.push('/levels')}
+              style={styles.primaryBtn}
             >
               <Text style={styles.primaryText}>PLAY NOW</Text>
-            </Pressable>
+            </ArcadeButton>
           </Animated.View>
 
-          <Pressable
-            style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
-            onPress={() => router.push('/shop')}
-          >
-            <Text style={styles.btnText}>SHOP</Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
-            onPress={() => router.push('/gallery')}
-          >
-            <Text style={styles.btnText}>GALLERY</Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
-            onPress={() => router.push('/settings')}
-          >
-            <Text style={styles.btnText}>SETTINGS</Text>
-          </Pressable>
+          <ArcadeButton label="SHOP" variant="gold" onPress={() => router.push('/shop')} />
+          <ArcadeButton label="GALLERY" variant="ocean" onPress={() => router.push('/gallery')} />
+          <ArcadeButton label="SETTINGS" variant="ocean" onPress={() => router.push('/settings')} />
         </View>
       </View>
     </SafeAreaView>

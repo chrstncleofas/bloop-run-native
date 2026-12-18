@@ -1,5 +1,7 @@
+import { type ComponentRef, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArcadeButton } from '@/components/ArcadeButton';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -39,6 +41,23 @@ interface GalleryItem {
 export default function GalleryScreen() {
   const metIds = useGameStore((s) => s.metIds);
   const ownedIds = useGameStore((s) => s.ownedIds);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const viewWRef = useRef(0);
+  const contentWRef = useRef(0);
+  const [scrollX, setScrollX] = useState(0);
+  const [maxScroll, setMaxScroll] = useState(400);
+
+  const updateMax = () => {
+    if (contentWRef.current > 0 && viewWRef.current > 0) {
+      setMaxScroll(Math.max(0, contentWRef.current - viewWRef.current));
+    }
+  };
+
+  const scrollBy = (delta: number) => {
+    const next = Math.max(0, Math.min(maxScroll, scrollX + delta));
+    setScrollX(next);
+    scrollRef.current?.scrollTo({ x: next, animated: true });
+  };
 
   const items: GalleryItem[] = [
     ...PLAYABLE_CHARACTERS.map((c) => ({
@@ -71,30 +90,72 @@ export default function GalleryScreen() {
         }
       />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
-        {items.map((item) => {
-          const met = metIds.includes(item.id) || ownedIds.includes(item.id);
-          return (
-            <View key={item.id} style={[styles.card, !met && styles.cardUnmet]}>
-              <HeroAvatarBadge
-                id={item.id}
-                feat={item.feat}
-                body={item.body}
-                dark={item.dark}
-                accent={item.accent}
-                locked={!met}
-              />
-              <Text style={styles.role}>{item.role.toUpperCase()}</Text>
-              <Text style={styles.name}>{met ? item.name : '???'}</Text>
-              <Text style={styles.desc}>
-                {met
-                  ? item.description
-                  : (LOCKED_HINTS[item.id] ?? 'Encounter this character in Bikini Bottom to unlock.')}
-              </Text>
-            </View>
-          );
-        })}
-      </ScrollView>
+      <View style={styles.scrollArea}>
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onLayout={(e) => {
+            viewWRef.current = e.nativeEvent.layout.width;
+            updateMax();
+          }}
+          onContentSizeChange={(w) => {
+            contentWRef.current = w;
+            updateMax();
+          }}
+          onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
+          contentContainerStyle={styles.list}
+        >
+          {items.map((item) => {
+            const met = metIds.includes(item.id) || ownedIds.includes(item.id);
+            return (
+              <View key={item.id} style={[styles.card, !met && styles.cardUnmet]}>
+                <HeroAvatarBadge
+                  id={item.id}
+                  feat={item.feat}
+                  body={item.body}
+                  dark={item.dark}
+                  accent={item.accent}
+                  locked={!met}
+                />
+                <Text style={styles.role}>{item.role.toUpperCase()}</Text>
+                <Text style={styles.name}>{met ? item.name : '???'}</Text>
+                <Text style={styles.desc}>
+                  {met
+                    ? item.description
+                    : (LOCKED_HINTS[item.id] ?? 'Encounter this character in Bikini Bottom to unlock.')}
+                </Text>
+              </View>
+            );
+          })}
+        </ScrollView>
+
+        {scrollX > 8 && (
+          <View style={styles.arrowLeft}>
+            <ArcadeButton
+              label="<"
+              variant="gold"
+              onPress={() => scrollBy(-360)}
+              style={styles.arrowBtn}
+              accessibilityLabel="Scroll gallery left"
+            />
+          </View>
+        )}
+
+        {scrollX < maxScroll - 8 && (
+          <View style={styles.arrowRight}>
+            <ArcadeButton
+              label=">"
+              variant="gold"
+              pulse
+              onPress={() => scrollBy(360)}
+              style={styles.arrowBtn}
+              accessibilityLabel="Scroll gallery right"
+            />
+          </View>
+        )}
+      </View>
     </SafeAreaView>
   );
 }
@@ -121,7 +182,11 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.25)',
   },
   backText: { color: '#ffffff', fontWeight: '900' },
-  list: { gap: 14, alignItems: 'center', paddingVertical: 8 },
+  scrollArea: { flex: 1, justifyContent: 'center', position: 'relative' },
+  list: { gap: 14, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 18 },
+  arrowLeft: { position: 'absolute', left: 0, zIndex: 5 },
+  arrowRight: { position: 'absolute', right: 0, zIndex: 5 },
+  arrowBtn: { minWidth: 48, minHeight: 54, paddingHorizontal: 14, borderRadius: 16 },
   card: {
     width: 174,
     height: 232,

@@ -1,6 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface TouchControlsProps {
@@ -16,14 +17,36 @@ export function TouchControls({
 }: TouchControlsProps) {
   const insets = useSafeAreaInsets();
 
+  const [leftHeld, setLeftHeld] = useState(false);
+  const [rightHeld, setRightHeld] = useState(false);
+  const [jumpHeld, setJumpHeld] = useState(false);
+
+  const leftPress = useSharedValue(0);
+  const rightPress = useSharedValue(0);
+  const jumpPress = useSharedValue(0);
+
+  useEffect(() => {
+    leftPress.value = withSpring(leftHeld ? 1 : 0, { damping: 14, stiffness: 340 });
+  }, [leftHeld, leftPress]);
+
+  useEffect(() => {
+    rightPress.value = withSpring(rightHeld ? 1 : 0, { damping: 14, stiffness: 340 });
+  }, [rightHeld, rightPress]);
+
+  useEffect(() => {
+    jumpPress.value = withSpring(jumpHeld ? 1 : 0, { damping: 14, stiffness: 340 });
+  }, [jumpHeld, jumpPress]);
+
   const leftGesture = useMemo(
     () =>
       Gesture.Pan()
         .minDistance(0)
         .onBegin(() => {
+          setLeftHeld(true);
           onLeftChange(true);
         })
         .onFinalize(() => {
+          setLeftHeld(false);
           onLeftChange(false);
         })
         .runOnJS(true),
@@ -35,9 +58,11 @@ export function TouchControls({
       Gesture.Pan()
         .minDistance(0)
         .onBegin(() => {
+          setRightHeld(true);
           onRightChange(true);
         })
         .onFinalize(() => {
+          setRightHeld(false);
           onRightChange(false);
         })
         .runOnJS(true),
@@ -49,14 +74,26 @@ export function TouchControls({
       Gesture.Pan()
         .minDistance(0)
         .onBegin(() => {
+          setJumpHeld(true);
           onJumpChange(true);
         })
         .onFinalize(() => {
+          setJumpHeld(false);
           onJumpChange(false);
         })
         .runOnJS(true),
     [onJumpChange]
   );
+
+  const leftAnim = useAnimatedStyle(() => ({
+    transform: [{ translateY: leftPress.value * 3 }, { scale: 1 - leftPress.value * 0.08 }],
+  }));
+  const rightAnim = useAnimatedStyle(() => ({
+    transform: [{ translateY: rightPress.value * 3 }, { scale: 1 - rightPress.value * 0.08 }],
+  }));
+  const jumpAnim = useAnimatedStyle(() => ({
+    transform: [{ translateY: jumpPress.value * 3 }, { scale: 1 - jumpPress.value * 0.08 }],
+  }));
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
@@ -67,14 +104,16 @@ export function TouchControls({
         ]}
       >
         <GestureDetector gesture={leftGesture}>
-          <View style={styles.dpadBtn}>
+          <Animated.View style={[styles.dpadBtn, leftAnim]}>
+            <View style={styles.gloss} pointerEvents="none" />
             <Text style={styles.btnLabel}>{'<'}</Text>
-          </View>
+          </Animated.View>
         </GestureDetector>
         <GestureDetector gesture={rightGesture}>
-          <View style={styles.dpadBtn}>
+          <Animated.View style={[styles.dpadBtn, rightAnim]}>
+            <View style={styles.gloss} pointerEvents="none" />
             <Text style={styles.btnLabel}>{'>'}</Text>
-          </View>
+          </Animated.View>
         </GestureDetector>
       </View>
 
@@ -85,10 +124,11 @@ export function TouchControls({
         ]}
       >
         <GestureDetector gesture={jumpGesture}>
-          <View style={styles.jumpBtn}>
+          <Animated.View style={[styles.jumpBtn, jumpAnim]}>
+            <View style={styles.gloss} pointerEvents="none" />
             <Text style={styles.jumpLabel}>JUMP</Text>
             <Text style={styles.swimLabel}>SWIM</Text>
-          </View>
+          </Animated.View>
         </GestureDetector>
       </View>
     </View>
@@ -109,38 +149,54 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   dpadBtn: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: 'rgba(4,22,44,0.45)',
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.55)',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: 'rgba(17,94,163,0.78)',
+    borderWidth: 2.5,
+    borderColor: '#7dd3fc',
+    borderBottomWidth: 5,
+    borderBottomColor: '#072a4a',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  gloss: {
+    position: 'absolute',
+    top: 3,
+    left: 10,
+    right: 10,
+    height: 8,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.28)',
   },
   btnLabel: {
     color: '#ffffff',
-    fontSize: 24,
+    fontSize: 25,
     fontWeight: '900',
   },
   jumpBtn: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
-    backgroundColor: 'rgba(255,224,51,0.32)',
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.68)',
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: 'rgba(255,106,77,0.88)',
+    borderWidth: 2.5,
+    borderColor: '#ffe033',
+    borderBottomWidth: 6,
+    borderBottomColor: '#a82c14',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   jumpLabel: {
     color: '#ffffff',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '900',
+    letterSpacing: 0.6,
   },
   swimLabel: {
-    color: '#cfefff',
+    color: '#ffe033',
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '900',
   },
 });

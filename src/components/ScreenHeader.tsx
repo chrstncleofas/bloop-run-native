@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { ArcadeButton } from '@/components/ArcadeButton';
 import { safeBack } from '@/utils/navigation';
 
 interface ScreenHeaderProps {
@@ -13,12 +14,12 @@ export function ScreenHeader({ title, right }: ScreenHeaderProps) {
 
   return (
     <View style={styles.header}>
-      <Pressable
-        style={({ pressed }) => [styles.backBtn, pressed && { opacity: 0.75 }]}
+      <ArcadeButton
+        label="< BACK"
+        variant="ocean"
         onPress={() => safeBack(router)}
-      >
-        <Text style={styles.backText}>{'< BACK'}</Text>
-      </Pressable>
+        style={styles.backBtn}
+      />
       <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
@@ -36,17 +37,11 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   backBtn: {
-    minWidth: 88,
-    minHeight: 48,
+    minWidth: 94,
     paddingHorizontal: 14,
-    backgroundColor: 'rgba(4,22,44,0.72)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 14,
   },
-  backText: { color: '#ffffff', fontWeight: '900', fontSize: 13 },
   title: {
     flex: 1,
     textAlign: 'center',

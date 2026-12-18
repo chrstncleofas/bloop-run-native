@@ -16,7 +16,7 @@ import { moveEntityX, moveEntityY } from '@/engine/physics';
 import { createPlayer, stepPlayer } from '@/engine/playerStep';
 import type { EngineEvent, GameInput, LevelData } from '@/engine/types';
 
-function makeFlatTestLevel(length = 40, waterZones: Array<{ c0: number; c1: number }> = []): LevelData {
+function makeFlatTestLevel(length = 40, waterZones: { c0: number; c1: number }[] = []): LevelData {
   const grid: Uint8Array[] = [];
   for (let r = 0; r < ROWS; r++) {
     grid.push(new Uint8Array(length));

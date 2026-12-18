@@ -62,6 +62,7 @@ export default function GalleryScreen() {
           return (
             <View key={item.id} style={[styles.card, !met && styles.cardUnmet]}>
               <HeroAvatarBadge
+                id={item.id}
                 feat={item.feat}
                 body={item.body}
                 dark={item.dark}

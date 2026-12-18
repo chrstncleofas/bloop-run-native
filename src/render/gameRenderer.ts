@@ -406,6 +406,21 @@ function drawFrame(
     canvas.drawCircle(e.dir > 0 ? ex + e.w - 7 : ex + 7, e.y + 6, 1.5, fill);
   }
 
+  // Bubble Burst bouncy bubbles
+  for (let i = 0; i < state.burstBubbles.length; i++) {
+    const bb = state.burstBubbles[i];
+    const bx = bb.x - cx;
+    if (bx < -30 || bx > VIEW_WIDTH + 30) continue;
+    const pulse = bb.r + Math.sin(tick * 0.25) * 1.5;
+    fill.setColor(Skia.Color('rgba(150,240,255,0.38)'));
+    canvas.drawCircle(bx, bb.y, pulse, fill);
+    stroke.setColor(Skia.Color('#e0f7ff'));
+    stroke.setStrokeWidth(2);
+    canvas.drawCircle(bx, bb.y, pulse, stroke);
+    fill.setColor(Skia.Color('#ffffff'));
+    canvas.drawCircle(bx - 5, bb.y - 5, 3, fill);
+  }
+
   // Player (Part-based animation rig)
   const p = state.player;
   const ch = getCharacterById(characterId);
@@ -473,9 +488,18 @@ function drawFrame(
       canvas.drawCircle(ex + 10, ey + 1, 3.5, fill);
     }
   } else if (state.lvTime > state.level.cfg.chaseDelay) {
-    const a = Math.min(0.45, (1 + fx / 500) * 0.45) * (0.7 + 0.3 * Math.sin(tick * 0.3));
-    fill.setColor(Skia.Color(`rgba(255,0,40,${a.toFixed(2)})`));
-    canvas.drawRect(Skia.XYWHRect(0, 0, 48, VIEW_HEIGHT), fill);
+    const dist = state.player.x - state.chaser.x;
+    if (dist < 360) {
+      const ratio = Math.max(0, Math.min(1, (360 - dist) / 360));
+      const darkAlpha = (0.18 + ratio * 0.36).toFixed(2);
+      const redAlpha = (0.12 + ratio * 0.35 * (0.7 + 0.3 * Math.sin(tick * 0.25))).toFixed(2);
+      fill.setColor(Skia.Color(`rgba(12,4,28,${darkAlpha})`));
+      canvas.drawRect(Skia.XYWHRect(0, 0, 72, VIEW_HEIGHT), fill);
+      canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, 18), fill);
+      canvas.drawRect(Skia.XYWHRect(0, VIEW_HEIGHT - 18, VIEW_WIDTH, 18), fill);
+      fill.setColor(Skia.Color(`rgba(220,20,60,${redAlpha})`));
+      canvas.drawRect(Skia.XYWHRect(0, 0, 32, VIEW_HEIGHT), fill);
+    }
   }
 
   // Particles

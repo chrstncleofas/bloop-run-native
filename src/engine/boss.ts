@@ -78,6 +78,7 @@ export function stepBoss(
       p.vy = -11;
       p.jumping = input.jump;
       p.stompBounceT = 12;
+      state.hitStopSteps = 5;
       state.shake = 10;
       spawnParticle(b.x + b.w / 2, b.y + 10, 'spark', '#ff6a4d', 14);
       b.vx = (b.vx >= 0 ? 1 : -1) * (1.3 + (b.maxHp - b.hp) * 0.7);

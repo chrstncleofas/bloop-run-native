@@ -136,10 +136,11 @@ describe('Phase 2: Physics, collision, swimming, and perks', () => {
     );
     expect(pInside.vy).toBeCloseTo(JUMP_VELOCITY + 0.55, 2);
 
-    // Now test after coyote expires (8 steps in air)
+    // Now test after coyote expires (8 steps in air, no burst)
     const pExpired = createPlayer({ x: 6 * TILE_SIZE + 2, y: GROUND_Y - 30 }, 'none');
     pExpired.onGround = true;
     pExpired.coyote = COYOTE_STEPS;
+    pExpired.canBurst = false;
     for (let i = 0; i < COYOTE_STEPS + 1; i++) {
       stepPlayer(
         pExpired,

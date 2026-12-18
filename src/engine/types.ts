@@ -148,6 +148,13 @@ export interface LevelData {
   goalX: number;
 }
 
+export interface BurstBubble {
+  x: number;
+  y: number;
+  r: number;
+  life: number;
+}
+
 export interface PlayerState {
   x: number;
   y: number;
@@ -163,6 +170,7 @@ export interface PlayerState {
   coyote: number;
   jumpBuf: number;
   jumping: boolean;
+  canBurst: boolean;
   inWater: boolean;
   wasInWater: boolean;
   shield: boolean;
@@ -225,8 +233,10 @@ export interface GameState {
   camX: number;
   camTargetX: number;
   shake: number;
+  hitStopSteps: number;
   accumulatorMs: number;
   parts: Particle[];
   pops: PopupText[];
+  burstBubbles: BurstBubble[];
   discoveredCharacters: string[];
 }

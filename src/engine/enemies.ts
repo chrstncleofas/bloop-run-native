@@ -85,6 +85,7 @@ export function stepEnemies(
         p.vy = input.jump ? -11 : -8;
         p.jumping = input.jump;
         p.stompBounceT = 10;
+        state.hitStopSteps = 4;
         events.push({ type: 'stomp', x: c.x + c.w / 2, y: c.y + 10 });
         spawnParticle(c.x + 14, c.y + 10, 'spark', '#ff6a4d', 8);
         addPopup(state, c.x, c.y - 6, 'STOMP!', '#ffe033');

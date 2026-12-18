@@ -48,6 +48,7 @@ export function createPlayer(spawn: { x: number; y: number }, perk: CharacterPer
     coyote: 0,
     jumpBuf: 0,
     jumping: false,
+    canBurst: true,
     inWater: false,
     wasInWater: false,
     shield: perk === 'shield',
@@ -74,7 +75,8 @@ export function stepPlayer(
   tick: number,
   events: EngineEvent[],
   onDie: () => void,
-  spawnParticle: (x: number, y: number, kind: 'bubble' | 'spark' | 'puff', col: string, count: number) => void
+  spawnParticle: (x: number, y: number, kind: 'bubble' | 'spark' | 'puff', col: string, count: number) => void,
+  onBurst?: (x: number, y: number) => void
 ): void {
   const prevInWater = p.inWater;
   const w = isInWaterX(level.water, p.x + p.w / 2);
@@ -129,6 +131,7 @@ export function stepPlayer(
   p.gliding = false;
 
   if (w) {
+    p.canBurst = true;
     if (p.jumpBuf > 0) {
       p.vy = SWIM_STROKE_VELOCITY;
       p.jumpBuf = 0;
@@ -152,6 +155,16 @@ export function stepPlayer(
       p.jumpAnticipationT = 5;
       events.push({ type: 'jump', x: p.x + p.w / 2, y: p.y + p.h });
       spawnParticle(p.x + p.w / 2, p.y + p.h, 'puff', '#fff6c8', 4);
+    } else if (input.jumpJustPressed && !p.onGround && p.coyote === 0 && p.canBurst) {
+      // Signature move: Bubble Burst (one mid-air upward dash per jump)
+      p.canBurst = false;
+      p.jumpBuf = 0;
+      p.jumping = false;
+      p.vy = -8.5;
+      p.sq = -0.25;
+      events.push({ type: 'swim', x: p.x + p.w / 2, y: p.y + p.h });
+      spawnParticle(p.x + p.w / 2, p.y + p.h, 'bubble', '#bfefff', 8);
+      if (onBurst) onBurst(p.x + p.w / 2, p.y + p.h + 6);
     }
     if (!input.jump && p.vy < JUMP_CUT_VELOCITY && p.jumping) {
       p.vy = JUMP_CUT_VELOCITY;
@@ -179,6 +192,9 @@ export function stepPlayer(
   moveEntityX(p, level.grid, level.length);
   moveEntityY(p, level.grid, level.length);
 
+  if (p.onGround) {
+    p.canBurst = true;
+  }
   if (p.onGround && wasAir && fallSpeed > 5) {
     events.push({ type: 'land', x: p.x + p.w / 2, y: p.y + p.h });
     spawnParticle(p.x + p.w / 2, p.y + p.h, 'puff', '#fff6c8', 5);

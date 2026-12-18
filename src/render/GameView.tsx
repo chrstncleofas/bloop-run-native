@@ -209,7 +209,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
       const state = gameStateRef.current;
       if (!pausedRef.current) {
-        const events = stepGame(state, inputRef.current, dt);
+        const events = stepGame(state, inputRef.current, dt, reduceMotion);
         inputRef.current.jumpJustPressed = false;
         playEngineEvents(events, soundEnabled, hapticsEnabled);
 

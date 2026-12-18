@@ -40,9 +40,11 @@ export function createGameState(
     camX: 0,
     camTargetX: 0,
     shake: 0,
+    hitStopSteps: 0,
     accumulatorMs: 0,
     parts: [],
     pops: [],
+    burstBubbles: [],
     discoveredCharacters: [],
   };
 }
@@ -99,9 +101,21 @@ function spawnParticle(
   }
 }
 
-export function stepFixed(state: GameState, input: GameInput, events: EngineEvent[]): void {
+export function stepFixed(
+  state: GameState,
+  input: GameInput,
+  events: EngineEvent[],
+  reduceMotion = false
+): void {
   state.tick++;
   state.modeSteps++;
+
+  if (reduceMotion) {
+    state.hitStopSteps = 0;
+  } else if (state.hitStopSteps > 0) {
+    state.hitStopSteps--;
+    return;
+  }
 
   for (let i = state.parts.length - 1; i >= 0; i--) {
     const q = state.parts[i];
@@ -122,6 +136,11 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     q.t++;
     q.y -= 0.6;
     if (q.t >= 60) state.pops.splice(i, 1);
+  }
+
+  for (let i = state.burstBubbles.length - 1; i >= 0; i--) {
+    state.burstBubbles[i].life--;
+    if (state.burstBubbles[i].life <= 0) state.burstBubbles.splice(i, 1);
   }
 
   if (state.shake > 0) {
@@ -166,8 +185,30 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
       state.shake = 10;
       events.push({ type: 'die', x: p.x, y: p.y });
     },
-    spawner
+    spawner,
+    (bx, by) => {
+      if (state.burstBubbles.length >= 6) state.burstBubbles.shift();
+      state.burstBubbles.push({ x: bx, y: by, r: 16, life: 150 });
+    }
   );
+
+  // Bounce on player-created Bubble Burst bubbles
+  if (p.vy > 0) {
+    for (let i = state.burstBubbles.length - 1; i >= 0; i--) {
+      const bb = state.burstBubbles[i];
+      const dx = p.x + p.w / 2 - bb.x;
+      const dy = p.y + p.h - bb.y;
+      if (Math.abs(dx) < bb.r + 10 && Math.abs(dy) < bb.r + 6) {
+        p.vy = -10.5;
+        p.canBurst = true;
+        p.sq = -0.22;
+        state.burstBubbles.splice(i, 1);
+        events.push({ type: 'jump', x: bb.x, y: bb.y });
+        spawner(bb.x, bb.y, 'bubble', '#bfefff', 6);
+        break;
+      }
+    }
+  }
 
   stepEnemies(state, input, events, spawner);
   stepBoss(state, input, events, spawner);
@@ -229,20 +270,30 @@ export function stepFixed(state: GameState, input: GameInput, events: EngineEven
     spawner(state.level.goalX + 20, GROUND_Y - 80, 'spark', '#ffd24a', 30);
   }
 
-  // Camera
+  // Camera with look-ahead
   const maxCam = Math.max(0, state.level.length * TILE_SIZE - VIEW_WIDTH);
-  state.camTargetX = Math.max(0, Math.min(maxCam, p.x - 300 + p.vx * 12));
+  state.camTargetX = Math.max(0, Math.min(maxCam, p.x - 300 + p.vx * 18));
   state.camX += (state.camTargetX - state.camX) * 0.12;
 }
 
-export function stepGame(state: GameState, input: GameInput, dtMs: number): EngineEvent[] {
+export function stepGame(
+  state: GameState,
+  input: GameInput,
+  dtMs: number,
+  reduceMotion = false
+): EngineEvent[] {
   const clampedDt = Math.min(Math.max(0, dtMs), MAX_FRAME_DT_MS);
   state.accumulatorMs += clampedDt;
   const events: EngineEvent[] = [];
   let firstStep = true;
 
   while (state.accumulatorMs >= FIXED_DT_MS) {
-    stepFixed(state, firstStep ? input : { ...input, jumpJustPressed: false }, events);
+    stepFixed(
+      state,
+      firstStep ? input : { ...input, jumpJustPressed: false },
+      events,
+      reduceMotion
+    );
     firstStep = false;
     state.accumulatorMs -= FIXED_DT_MS;
   }

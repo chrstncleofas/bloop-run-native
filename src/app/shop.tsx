@@ -1,7 +1,7 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { playCharacterVoice, preloadAudio } from '@/audio/soundManager';
+import { playCharacterVoice, preloadAudio, stopAllVoices } from '@/audio/soundManager';
 import { ArcadeButton } from '@/components/ArcadeButton';
 import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
@@ -21,6 +21,9 @@ export default function ShopScreen() {
     for (const ch of PLAYABLE_CHARACTERS) {
       preloadAudio(ch.id);
     }
+    return () => {
+      stopAllVoices();
+    };
   }, []);
 
   const [message, setMessage] = useState('Mr. Krabs: Welcome! Spend your Krabby Patties wisely.');

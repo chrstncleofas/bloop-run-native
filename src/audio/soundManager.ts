@@ -98,6 +98,28 @@ function playSound(key: SoundKey, interrupt = true): void {
   }
 }
 
+export function stopAllVoices(): void {
+  for (const key of Object.keys(players) as SoundKey[]) {
+    if (
+      key.startsWith('cheer_') ||
+      key.startsWith('jump_') ||
+      key.startsWith('hurt_') ||
+      key === 'roar' ||
+      key === 'die' ||
+      key === 'win'
+    ) {
+      const p = players[key];
+      if (!p) continue;
+      try {
+        if (p.playing) p.pause();
+        p.seekTo(0).catch(() => {});
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+  }
+}
+
 export function preloadAudio(characterId = 'spongebob'): void {
   const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
   const keys: SoundKey[] = [
@@ -145,6 +167,7 @@ export function playCharacterVoice(
 ): void {
   if (!soundEnabled) return;
   const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
+  stopAllVoices();
   playSound(`${kind}_${id}` as SoundKey);
 }
 
@@ -207,9 +230,12 @@ export function playEngineEvents(
   for (let i = 0; i < events.length; i++) {
     const ev = events[i];
     if (soundEnabled) {
+      if (ev.type === 'hurt' || ev.type === 'die') {
+        stopAllVoices();
+      }
       const sound = mapEventToSound(ev.type, characterId);
       if (sound) playSound(sound, !sound.startsWith('cheer_'));
-      if (ev.type === 'stomp' || ev.type === 'powerup' || ev.type === 'boss_hit') {
+      if (ev.type === 'powerup' || ev.type === 'boss_hit') {
         const id = CHAR_IDS.has(characterId) ? characterId : 'spongebob';
         playSound(`cheer_${id}` as SoundKey, false);
       }

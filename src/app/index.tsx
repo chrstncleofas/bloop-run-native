@@ -75,8 +75,16 @@ export default function TitleScreen() {
       </View>
 
       <View style={styles.center}>
-        <Animated.View style={[styles.heroCard, emblemStyle]}>
-          <CartoonPortrait id={hero.id} size={86} />
+        <Animated.View style={[styles.castRow, emblemStyle]}>
+          <View style={styles.sideHero}>
+            <CartoonPortrait id="patrick" size={70} />
+          </View>
+          <View style={styles.heroCard}>
+            <CartoonPortrait id={hero.id} size={102} />
+          </View>
+          <View style={styles.sideHero}>
+            <CartoonPortrait id="gary" size={62} />
+          </View>
         </Animated.View>
 
         <View style={styles.titleWrap}>
@@ -194,12 +202,24 @@ const styles = StyleSheet.create({
   pillText: { color: '#ffffff', fontWeight: '900', fontSize: 14 },
   pillGold: { color: '#ffe033', fontWeight: '900', fontSize: 15 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, zIndex: 2 },
+  castRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+  },
+  sideHero: {
+    padding: 6,
+    borderRadius: 20,
+    backgroundColor: 'rgba(4,22,44,0.45)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
   heroCard: {
-    padding: 8,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.25)',
+    padding: 10,
+    borderRadius: 26,
+    backgroundColor: 'rgba(4,22,44,0.58)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,233,59,0.55)',
   },
   heroBody: {
     width: 72,

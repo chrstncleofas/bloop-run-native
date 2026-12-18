@@ -36,14 +36,20 @@ export default function ShopScreen() {
     scrollRef.current?.scrollTo({ x: next, animated: true });
   };
 
-  const handlePress = (charId: string, name: string, reqLevel: number, cost: number) => {
+  const handlePress = (
+    charId: string,
+    name: string,
+    reqLevel: number,
+    cost: number,
+    quote: string
+  ) => {
     const res = buyOrSelectCharacter(charId);
     if (res.reason === 'selected') {
       playCharacterVoice(charId, 'cheer', soundEnabled);
-      setMessage(`${name} is ready!`);
+      setMessage(`${name}: "${quote}"`);
     } else if (res.reason === 'purchased') {
       playCharacterVoice(charId, 'cheer', soundEnabled);
-      setMessage(`Unlocked and selected ${name}!`);
+      setMessage(`Unlocked ${name}! "${quote}"`);
     } else if (res.reason === 'locked') setMessage(`Clear Stage ${reqLevel} to unlock ${name}.`);
     else if (res.reason === 'insufficient_pearls') {
       setMessage(`Need ${cost - pearls} more Patties for ${name}.`);
@@ -94,7 +100,7 @@ export default function ShopScreen() {
                   locked && styles.cardLocked,
                   pressed && { transform: [{ scale: 0.97 }] },
                 ]}
-                onPress={() => handlePress(ch.id, ch.name, ch.reqLevel, ch.cost)}
+                onPress={() => handlePress(ch.id, ch.name, ch.reqLevel, ch.cost, ch.says.win[0] ?? ch.says.jump[0])}
               >
                 <HeroAvatarBadge
                   id={ch.id}

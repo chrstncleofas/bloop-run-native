@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -22,6 +22,8 @@ export default function TitleScreen() {
   const bestLevelCleared = useGameStore((s) => s.bestLevelCleared);
   const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
   const hero = getCharacterById(selectedId);
+  // Short landscape phones: shrink the cast so it clears the top pills.
+  const compact = useWindowDimensions().height < 420;
 
   const bob = useSharedValue(0);
   const pulse = useSharedValue(1);
@@ -69,7 +71,7 @@ export default function TitleScreen() {
           <Text style={styles.pillText}>{bestLevelCleared}/3</Text>
         </View>
         <View style={styles.pillBox}>
-          <Text style={styles.pillLabel}>PEARLS</Text>
+          <Text style={styles.pillLabel}>PATTIES</Text>
           <Text style={styles.pillGold}>{pearls}</Text>
         </View>
       </View>
@@ -77,23 +79,23 @@ export default function TitleScreen() {
       <View style={styles.center}>
         <Animated.View style={[styles.castRow, emblemStyle]}>
           <View style={styles.sideHero}>
-            <CartoonPortrait id="puffy" size={70} />
+            <CartoonPortrait id="patrick" size={compact ? 56 : 70} />
           </View>
           <View style={styles.heroCard}>
-            <CartoonPortrait id={hero.id} size={102} />
+            <CartoonPortrait id={hero.id} size={compact ? 80 : 102} />
           </View>
           <View style={styles.sideHero}>
-            <CartoonPortrait id="pip" size={62} />
+            <CartoonPortrait id="gary" size={compact ? 50 : 62} />
           </View>
         </Animated.View>
 
         <View style={styles.titleWrap}>
-          <Text style={styles.titleShadow}>BLOOP RUN</Text>
-          <Text style={[styles.title, { color: '#6fe3b0' }]}>BLOOP RUN</Text>
+          <Text style={styles.titleShadow}>SPONGEBOB RUN</Text>
+          <Text style={[styles.title, { color: '#ffe93b' }]}>SPONGEBOB RUN</Text>
         </View>
 
         <Text style={styles.subtitle}>
-          Run, jump, and swim from Tidewick to recover the Lantern Pearl while outrunning Gloom Maw!
+          Dash, jump, and swim through Bikini Bottom while outrunning the Alaskan Bull Worm!
         </Text>
 
         <View style={styles.row}>
@@ -275,6 +277,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     maxWidth: 520,
+    backgroundColor: 'rgba(4,22,44,0.85)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
   },
   row: { flexDirection: 'row', gap: 12, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' },
   primaryBtn: {

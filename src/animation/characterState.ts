@@ -27,6 +27,8 @@ export interface RigPose {
   armR: number;
   legL: number;
   legR: number;
+  liftL: number;
+  liftR: number;
   accessoryLag: number;
   blink: boolean;
   eyeScale: number;
@@ -72,6 +74,8 @@ export function computeHeroPose(
   let armR = 0;
   let legL = 0;
   let legR = 0;
+  let liftL = 0;
+  let liftR = 0;
   let accessoryLag = -player.vx * 1.4 + Math.sin(tick * 0.2) * 1.5;
   let eyeScale = player.scared ? 1.18 : 1;
   let pupilX = lookDanger;
@@ -91,6 +95,8 @@ export function computeHeroPose(
       const sw = Math.sin(player.anim);
       legL = sw * 4.5;
       legR = -sw * 4.5;
+      liftL = Math.max(0, Math.cos(player.anim));
+      liftR = Math.max(0, -Math.cos(player.anim));
       armL = -sw * 0.6;
       armR = sw * 0.6;
       bodyTilt = 0.08;
@@ -113,6 +119,10 @@ export function computeHeroPose(
       break;
     }
     case 'rise': {
+      liftL = 0.7;
+      liftR = 0.2;
+      legL = -2;
+      legR = 2;
       scaleX = 0.88;
       scaleY = 1.14;
       armL = -0.9;
@@ -197,6 +207,8 @@ export function computeHeroPose(
     armR,
     legL,
     legR,
+    liftL,
+    liftR,
     accessoryLag,
     blink,
     eyeScale,

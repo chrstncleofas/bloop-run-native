@@ -23,6 +23,7 @@ import { createGameState, respawnAtCheckpoint, stepGame } from '@/engine/step';
 import type { DeathReason, GameInput, PlayMode } from '@/engine/types';
 import { TouchControls } from '@/input/TouchControls';
 import { renderGamePicture } from '@/render/gameRenderer';
+import { LEVEL_THEMES } from '@/render/levelTheme';
 import { useGameStore } from '@/store/useGameStore';
 import { safeBack } from '@/utils/navigation';
 
@@ -43,19 +44,19 @@ interface HudSnapshot {
 function formatDeathReason(reason: DeathReason): string {
   switch (reason) {
     case 'chaser':
-      return 'Caught by Gloom Maw! Keep moving ahead of the shadow.';
+      return 'Caught by the Alaskan Bull Worm! Keep moving ahead.';
     case 'pit':
       return 'Fell into an abyssal trench! Time your jump at the edge.';
     case 'crab':
-      return 'Pinched by a Snapper Crab! Jump on top to stomp it.';
+      return 'Pinched by a Chum-Bot Crab! Jump on top to stomp it.';
     case 'urchin':
-      return 'Poked by a Spiky Urchin! Leap over purple spines.';
+      return 'Poked by a Bikini Urchin! Leap over purple spines.';
     case 'jelly':
-      return 'Stung by a Drift Jelly! Wait for its bobbing pattern.';
+      return 'Stung by a King Jellyfish! Wait for its bobbing pattern.';
     case 'eel':
-      return 'Zapped by a Darting Eel! Watch for its yellow flash.';
+      return 'Zapped by a Rock Bottom Eel! Watch for its yellow flash.';
     case 'boss':
-      return 'Smacked by King Claw! Use the side ledges to stomp his crown.';
+      return 'Smacked by Robo-Plankton! Use the side ledges to stomp his crown.';
     default:
       return 'Try again!';
   }
@@ -66,7 +67,8 @@ export interface GameViewProps {
 }
 
 export default function GameView({ levelIndex }: GameViewProps) {
-  useKeepAwake();
+  // Web rejects the release if the wake lock never activated (hidden tab, fast stage change).
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const router = useRouter();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -159,7 +161,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') handleLeftChange(true);
       if (e.code === 'ArrowRight' || e.code === 'KeyD') handleRightChange(true);
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleJumpChange(true);
-      if (e.code === 'KeyP') setPaused((p) => !p);
+      if (e.code === 'KeyP' && gameStateRef.current.mode === 'play') setPaused((p) => !p);
     };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') handleLeftChange(false);
@@ -212,19 +214,18 @@ export default function GameView({ levelIndex }: GameViewProps) {
       const state = gameStateRef.current;
       if (!pausedRef.current) {
         const events = stepGame(state, inputRef.current, dt, reduceMotion);
-        inputRef.current.jumpJustPressed = false;
         playEngineEvents(events, soundEnabled, hapticsEnabled);
 
         for (let i = 0; i < events.length; i++) {
           if (events[i].type === 'coin') {
             addPearls(1);
           } else if (events[i].type === 'checkpoint') {
-            markMet(['pip']);
+            markMet(['gary']);
           } else if (events[i].type === 'roar') {
             markMet(state.level.boss?.active ? ['king_claw'] : ['gloom_maw']);
           } else if (events[i].type === 'win' && !savedClearRef.current) {
             savedClearRef.current = true;
-            const sec = Math.max(1, Math.round(state.lvTime / 60));
+            const sec = Math.max(1, Math.round(state.runTime / 60));
             recordLevelResult(levelIndex, state.shellsCollected, sec, state.tookDamage);
           }
         }
@@ -240,12 +241,12 @@ export default function GameView({ levelIndex }: GameViewProps) {
           state.lvTime >= state.level.cfg.chaseDelay &&
           state.lvTime < state.level.cfg.chaseDelay + 90
         ) {
-          banner = 'RUN!! GLOOM MAW!';
+          banner = 'RUN!! ALASKAN BULL WORM!';
         } else if (state.level.boss && state.level.boss.intro > 0) {
-          banner = 'KING CLAW! STOMP HIS CROWN 3 TIMES!';
+          banner = 'ROBO-PLANKTON! STOMP HIS CROWN 3 TIMES!';
         }
 
-        const clearSec = Math.max(1, Math.round(state.lvTime / 60));
+        const clearSec = Math.max(1, Math.round(state.runTime / 60));
 
         setHud((prev) => {
           if (
@@ -298,8 +299,8 @@ export default function GameView({ levelIndex }: GameViewProps) {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#28b8e6', '#1073b3', '#073d6e']}
-        locations={[0, 0.55, 1]}
+        colors={LEVEL_THEMES[levelIndex].sky}
+        locations={LEVEL_THEMES[levelIndex].stops}
         style={StyleSheet.absoluteFill}
       />
       <Canvas style={styles.canvas}>
@@ -324,7 +325,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
             </Text>
           </View>
           <View style={styles.hudPill}>
-            <Text style={styles.hudLabel}>PEARLS</Text>
+            <Text style={styles.hudLabel}>PATTIES</Text>
             <Text style={styles.hudGold}>{hud.pearls}</Text>
           </View>
           <View style={styles.hudPill}>
@@ -342,7 +343,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
         {hud.bossActive && (
           <View style={styles.bossBar}>
-            <Text style={styles.bossLabel}>KING CLAW: {'●'.repeat(Math.max(0, hud.bossHp))}</Text>
+            <Text style={styles.bossLabel}>ROBO-PLANKTON: {'●'.repeat(Math.max(0, hud.bossHp))}</Text>
           </View>
         )}
 
@@ -422,13 +423,13 @@ export default function GameView({ levelIndex }: GameViewProps) {
       {hud.mode === 'clear' && (
         <View style={styles.modal}>
           <Text style={styles.modalTitle}>
-            {levelIndex >= 2 ? 'LANTERN PEARL RECOVERED!' : 'STAGE CLEAR!'}
+            {levelIndex >= 2 ? 'YOU SAVED BIKINI BOTTOM!' : 'STAGE CLEAR!'}
           </Text>
           {levelIndex >= 2 && (
-            <Text style={styles.victorySub}>Tidewick shines bright once again!</Text>
+            <Text style={styles.victorySub}>The Krusty Krab formula is safe once again!</Text>
           )}
           <Text style={styles.modalSub}>
-            Pearls: {hud.pearls}   •   Glow Shells: {hud.shells}/3   •   Time: {hud.clearSeconds}s
+            Patties: {hud.pearls}   •   Glow Shells: {hud.shells}/3   •   Time: {hud.clearSeconds}s
           </Text>
           <View style={styles.modalRow}>
             {levelIndex < 2 ? (
@@ -460,7 +461,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
           <Text style={styles.modalTitle}>WIPEOUT!</Text>
           <Text style={styles.modalReason}>{formatDeathReason(hud.deathReason)}</Text>
           <Text style={styles.modalSub}>
-            Progress: {hud.progress}%   •   Pearls: {hud.pearls}
+            Progress: {hud.progress}%   •   Patties: {hud.pearls}
           </Text>
           <View style={styles.modalRow}>
             {hud.hasCheckpoint && (

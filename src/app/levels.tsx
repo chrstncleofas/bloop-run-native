@@ -16,8 +16,8 @@ export default function LevelsScreen() {
     <SafeAreaView style={styles.container}>
       <OceanBackdrop />
       <ScreenHeader
-        title="TIDEWICK STAGES"
-        right={<Text style={styles.pearls}>Pearls: {pearls}</Text>}
+        title="BIKINI BOTTOM STAGES"
+        right={<Text style={styles.pearls}>Patties: {pearls}</Text>}
       />
 
       <View style={styles.row}>

@@ -1,15 +1,15 @@
-# Store Listing Draft - Bloop Run
+# Store Listing Draft - Reef Rascals
 
 ## App Name
-Bloop Run
+Reef Rascals
 
 ## Short Description (80 chars max)
 Dash, jump, and swim through glowing reefs while outrunning Gloom Maw!
 
 ## Full Description
-Dive into **Bloop Run**, an original underwater side-scrolling platformer!
+Dive into **Reef Rascals**, an original underwater side-scrolling platformer!
 
-Guide Bloop—a glowing sea blob with a bright bobbing antenna—through sunlit sandbanks, swirling kelp forests, and deep abyssal caverns. Leap across trenches, swim through currents, stomp snappy crabs, dodge spiky urchins and lunging eels, and stay ahead of the relentless **Gloom Maw**!
+Guide Kiko—a cheeky little octopus in a backwards cap—through sunlit sandbanks, swirling kelp forests, and deep abyssal caverns. Leap across trenches, swim through currents, stomp snappy crabs, dodge spiky urchins and lunging eels, and stay ahead of the relentless **Gloom Maw**!
 
 ### Key Features
 - **Tight Platforming & Swimming:** Responsive controls with true multi-touch support for running and jumping simultaneously, plus coyote time and variable jump height.

@@ -39,6 +39,7 @@ export function createGameState(
     pearlsTotal: 0,
     shellsCollected: 0,
     tookDamage: false,
+    runTime: 0,
     camX: 0,
     camTargetX: 0,
     shake: 0,
@@ -164,6 +165,7 @@ export function stepFixed(
   if (state.mode !== 'play') return;
 
   state.lvTime++;
+  state.runTime++;
   const p = state.player;
   const spawner = (x: number, y: number, kind: 'bubble' | 'spark' | 'puff', col: string, count: number) =>
     spawnParticle(state, x, y, kind, col, count);
@@ -180,6 +182,7 @@ export function stepFixed(
       state.hearts = 0;
       state.lives = 0;
       state.deathReason = 'pit';
+      state.tookDamage = true;
       state.mode = 'dying';
       state.modeSteps = 0;
       p.vy = -9;
@@ -244,10 +247,10 @@ export function stepFixed(
       state.pearlsTotal++;
       events.push({ type: 'coin', x: pearl.x, y: pearl.y });
       spawner(pearl.x, pearl.y, 'spark', '#ffd24a', 5);
-      if (state.pearlsTotal % 25 === 0) {
-        state.lives++;
+      if (state.pearlsTotal % 25 === 0 && state.hearts < 3) {
+        state.hearts++;
         events.push({ type: '1up', x: p.x, y: p.y - 20 });
-        addPopup(state, p.x - 10, p.y - 24, '1UP!', '#7dff7d');
+        addPopup(state, p.x - 24, p.y - 24, '+1 HEART!', '#7dff7d');
       }
     }
   }
@@ -312,6 +315,9 @@ export function stepGame(
     firstStep = false;
     state.accumulatorMs -= FIXED_DT_MS;
   }
+  // A press is consumed only once a step has seen it. Some frames run no step
+  // (timing jitter, 120 Hz screens) and must carry it to the next one.
+  if (!firstStep) input.jumpJustPressed = false;
 
   return events;
 }

@@ -239,6 +239,8 @@ export interface GameState {
   pearlsTotal: number;
   shellsCollected: number;
   tookDamage: boolean;
+  /** Steps played this attempt. Unlike lvTime it survives a checkpoint retry. */
+  runTime: number;
   camX: number;
   camTargetX: number;
   shake: number;

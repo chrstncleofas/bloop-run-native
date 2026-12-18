@@ -14,7 +14,7 @@ export default function ShopScreen() {
   const bestLevelCleared = useGameStore((s) => s.bestLevelCleared);
   const buyOrSelectCharacter = useGameStore((s) => s.buyOrSelectCharacter);
 
-  const [message, setMessage] = useState('Marlo: Welcome! Spend your pearls wisely.');
+  const [message, setMessage] = useState('Mr. Krabs: Welcome! Spend your Krabby Patties wisely.');
 
   const handlePress = (charId: string, name: string, reqLevel: number, cost: number) => {
     const res = buyOrSelectCharacter(charId);
@@ -22,7 +22,7 @@ export default function ShopScreen() {
     else if (res.reason === 'purchased') setMessage(`Unlocked and selected ${name}!`);
     else if (res.reason === 'locked') setMessage(`Clear Stage ${reqLevel} to unlock ${name}.`);
     else if (res.reason === 'insufficient_pearls') {
-      setMessage(`Need ${cost - pearls} more pearls for ${name}.`);
+      setMessage(`Need ${cost - pearls} more Patties for ${name}.`);
     }
   };
 
@@ -30,8 +30,8 @@ export default function ShopScreen() {
     <SafeAreaView style={styles.container}>
       <OceanBackdrop />
       <ScreenHeader
-        title="MARLO'S HERO SHOP"
-        right={<Text style={styles.pearls}>Pearls: {pearls}</Text>}
+        title="KRUSTY KRAB SHOP"
+        right={<Text style={styles.pearls}>Patties: {pearls}</Text>}
       />
 
       <View style={styles.scrollArea}>
@@ -41,7 +41,7 @@ export default function ShopScreen() {
             const selected = selectedId === ch.id;
             const locked = !owned && bestLevelCleared < ch.reqLevel;
 
-            let actionLabel = `${ch.cost} PEARLS`;
+            let actionLabel = `${ch.cost} PATTIES`;
             if (selected) actionLabel = 'SELECTED';
             else if (owned) actionLabel = 'TAP TO USE';
             else if (locked) actionLabel = `CLEAR STAGE ${ch.reqLevel}`;
@@ -66,7 +66,7 @@ export default function ShopScreen() {
                 />
                 <Text style={styles.name}>{ch.name}</Text>
                 <Text style={styles.perk}>{ch.perkLabel}</Text>
-                {locked && <Text style={styles.priceHint}>{ch.cost} PEARLS</Text>}
+                {locked && <Text style={styles.priceHint}>{ch.cost} PATTIES</Text>}
                 <View
                   style={[
                     styles.statusPill,

@@ -12,6 +12,7 @@ export function loseLife(state: GameState, events: EngineEvent[], reason: DeathR
   state.hearts = 0;
   state.lives = 0;
   state.deathReason = reason;
+  state.tookDamage = true;
   state.mode = 'dying';
   state.modeSteps = 0;
   state.player.vy = -9;

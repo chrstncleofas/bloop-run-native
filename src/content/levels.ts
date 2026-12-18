@@ -22,8 +22,8 @@ export interface LevelConfig {
 export const LEVELS: LevelConfig[] = [
   {
     id: 0,
-    name: 'Glow Meadows',
-    subtitle: 'Sunlit sandbanks and gentle Tidewick currents',
+    name: 'Jellyfish Fields',
+    subtitle: 'Sunny Bikini Bottom sandbanks and flower clouds',
     length: 130,
     seed: 7,
     chaseSpeed: 0.8,
@@ -41,7 +41,7 @@ export const LEVELS: LevelConfig[] = [
   {
     id: 1,
     name: 'Kelp Forest Rush',
-    subtitle: 'Swirling kelp groves, deeper trenches, and drifting jellies',
+    subtitle: 'Thick swaying kelp and buzzing jellyfish swarms',
     length: 190,
     seed: 21,
     chaseSpeed: 1.1,
@@ -58,8 +58,8 @@ export const LEVELS: LevelConfig[] = [
   },
   {
     id: 2,
-    name: 'Deep Rock Run',
-    subtitle: 'Abyssal caverns leading to King Claw',
+    name: 'Rock Bottom Run',
+    subtitle: 'Deep abyssal trench ending at Robo-Plankton',
     length: 250,
     seed: 99,
     chaseSpeed: 1.4,

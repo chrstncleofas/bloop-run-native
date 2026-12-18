@@ -1,9 +1,12 @@
 import {
+  COMBO_WINDOW_STEPS,
   FIXED_DT_MS,
   GRAVITY,
   GROUND_ROW,
   GROUND_Y,
+  INVULN_HURT,
   MAX_FRAME_DT_MS,
+  PIT_CHASER_GAP,
   SPEED_BOLT_DURATION,
   TILE_SIZE,
   VIEW_WIDTH,
@@ -27,6 +30,9 @@ export function createGameState(
     player: createPlayer(level.spawn, perk),
     chaser: { x: level.spawn.x - 520, v: level.cfg.chaseSpeed },
     checkpoint: { x: level.spawn.x, y: level.spawn.y },
+    safeSpot: { x: level.spawn.x, y: level.spawn.y },
+    combo: 0,
+    lastPearlTick: 0,
     mode: 'play',
     modeSteps: 0,
     tick: 0,
@@ -70,6 +76,7 @@ export function respawnAtCheckpoint(state: GameState): void {
   }
 
   state.player = createPlayer(state.checkpoint, state.perk);
+  state.safeSpot = { ...state.checkpoint };
   state.hearts = 3;
   state.lives = 1;
   state.deathReason = null;
@@ -102,6 +109,29 @@ function spawnParticle(
       r: 1.5 + Math.random() * 2.5,
     });
   }
+}
+
+// Solid ground this far to both sides, so a rescue never drops the player on a ledge edge.
+const SAFE_MARGIN = 24;
+
+function rememberSafeSpot(state: GameState): void {
+  const p = state.player;
+  if (!p.onGround) return;
+  const row = Math.floor((p.y + p.h + 1) / TILE_SIZE);
+  const solidAt = (x: number) => Boolean(state.level.grid[row]?.[Math.floor(x / TILE_SIZE)]);
+  if (solidAt(p.x - SAFE_MARGIN) && solidAt(p.x + p.w + SAFE_MARGIN)) {
+    state.safeSpot = { x: p.x, y: p.y };
+  }
+}
+
+/** A fall costs one heart, not the whole run. */
+function rescueFromPit(state: GameState, events: EngineEvent[]): void {
+  state.hearts--;
+  state.tookDamage = true;
+  state.player = { ...createPlayer(state.safeSpot, state.perk), shield: false, inv: INVULN_HURT };
+  state.chaser.x = Math.min(state.chaser.x, state.safeSpot.x - PIT_CHASER_GAP);
+  state.shake = 10;
+  events.push({ type: 'hurt', x: state.safeSpot.x, y: state.safeSpot.y });
 }
 
 export function stepFixed(
@@ -179,6 +209,10 @@ export function stepFixed(
     events,
     () => {
       if (state.mode !== 'play') return;
+      if (state.hearts > 1) {
+        rescueFromPit(state, events);
+        return;
+      }
       state.hearts = 0;
       state.lives = 0;
       state.deathReason = 'pit';
@@ -196,6 +230,9 @@ export function stepFixed(
       state.burstBubbles.push({ x: bx, y: by, r: 16, life: 150 });
     }
   );
+
+  if (state.player !== p) return; // rescued from a pit this step
+  rememberSafeSpot(state);
 
   // Bounce on player-created Bubble Burst bubbles
   if (p.vy > 0) {
@@ -245,6 +282,9 @@ export function stepFixed(
       pearl.got = true;
       state.pearlsLevel++;
       state.pearlsTotal++;
+      state.combo = state.tick - state.lastPearlTick <= COMBO_WINDOW_STEPS ? state.combo + 1 : 1;
+      state.lastPearlTick = state.tick;
+      if (state.combo >= 3) addPopup(state, pearl.x, pearl.y - 20, `COMBO x${state.combo}`, '#ffe033');
       events.push({ type: 'coin', x: pearl.x, y: pearl.y });
       spawner(pearl.x, pearl.y, 'spark', '#ffd24a', 5);
       if (state.pearlsTotal % 25 === 0 && state.hearts < 3) {

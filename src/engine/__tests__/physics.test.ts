@@ -93,7 +93,8 @@ describe('Phase 2: Physics, collision, swimming, and perks', () => {
 
     expect(fullHeight).toBeGreaterThan(95);
     expect(fullHeight).toBeLessThan(125);
-    expect(shortHeight).toBeLessThan(fullHeight * 0.7);
+    // A short press stays high on purpose: tap-to-jump has to clear a 3-tile gap.
+    expect(shortHeight).toBeLessThan(fullHeight * 0.85);
     expect(events.some((e) => e.type === 'jump')).toBe(true);
   });
 

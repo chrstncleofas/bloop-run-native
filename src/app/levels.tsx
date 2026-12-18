@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { LEVELS } from '@/content/levels';
+import { Entrance } from '@/components/Entrance';
 import { useGameStore } from '@/store/useGameStore';
 
 export default function LevelsScreen() {
@@ -26,26 +27,27 @@ export default function LevelsScreen() {
           const cleared = idx < bestLevelCleared;
           const stats = levelStats[idx] ?? { shells: 0, timeMedal: false, noDamageMedal: false };
           return (
-            <Pressable
-              key={lv.id}
-              style={[styles.card, !unlocked && styles.cardLocked]}
-              disabled={!unlocked}
-              onPress={() => router.push({ pathname: '/game', params: { level: String(idx) } })}
-            >
-              <Text style={styles.badge}>
-                {cleared ? 'CLEARED' : unlocked ? 'READY' : `CLEAR STAGE ${idx}`}
-              </Text>
-              <Text style={styles.cardTitle}>
-                {idx + 1}. {lv.name}
-              </Text>
-              <Text style={styles.cardSub}>{lv.subtitle}</Text>
-              <View style={styles.metaRow}>
-                <Text style={styles.cardMeta}>Shells: {stats.shells}/3</Text>
-                <Text style={styles.cardMeta}>
-                  {stats.timeMedal ? 'Speed' : '--'} • {stats.noDamageMedal ? 'No-Hit' : '--'}
+            <Entrance key={lv.id} order={idx + 1} style={styles.cardSlot}>
+              <Pressable
+                  style={[styles.card, !unlocked && styles.cardLocked]}
+                disabled={!unlocked}
+                onPress={() => router.push({ pathname: '/game', params: { level: String(idx) } })}
+              >
+                <Text style={styles.badge}>
+                  {cleared ? 'CLEARED' : unlocked ? 'READY' : `CLEAR STAGE ${idx}`}
                 </Text>
-              </View>
-            </Pressable>
+                <Text style={styles.cardTitle}>
+                  {idx + 1}. {lv.name}
+                </Text>
+                <Text style={styles.cardSub}>{lv.subtitle}</Text>
+                <View style={styles.metaRow}>
+                  <Text style={styles.cardMeta}>Shells: {stats.shells}/3</Text>
+                  <Text style={styles.cardMeta}>
+                    {stats.timeMedal ? 'Speed' : '--'} • {stats.noDamageMedal ? 'No-Hit' : '--'}
+                  </Text>
+                </View>
+              </Pressable>
+            </Entrance>
           );
         })}
       </View>
@@ -67,8 +69,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   row: { flexDirection: 'row', gap: 14, flex: 1, alignItems: 'center' },
+  cardSlot: { flex: 1 },
   card: {
-    flex: 1,
     backgroundColor: 'rgba(4,22,44,0.65)',
     padding: 18,
     borderRadius: 18,

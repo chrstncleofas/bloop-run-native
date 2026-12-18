@@ -1,3 +1,4 @@
+import { TILE_SIZE } from '@/content/tuning';
 import { buildLevel } from '@/engine/levelGen';
 import { createGameState, stepFixed, stepGame } from '@/engine/step';
 import type { GameInput } from '@/engine/types';
@@ -33,5 +34,38 @@ describe('input and rewards', () => {
     stepFixed(state, still(), []);
     expect(state.pearlsTotal).toBe(25);
     expect(state.hearts).toBe(after);
+  });
+});
+
+describe('forgiving play', () => {
+  const settle = () => {
+    const state = newState();
+    for (let i = 0; i < 30; i++) stepFixed(state, still(), []);
+    return state;
+  };
+
+  it('lifts the player at least two tiles on a quick tap', () => {
+    const state = settle();
+    const groundY = state.player.y;
+    let top = groundY;
+    stepFixed(state, press(), []);
+    for (let i = 0; i < 40; i++) {
+      stepFixed(state, still(), []);
+      top = Math.min(top, state.player.y);
+    }
+    expect(groundY - top).toBeGreaterThanOrEqual(2 * TILE_SIZE);
+  });
+
+  it('takes one heart for a pit fall and puts the player back on safe ground', () => {
+    const state = settle();
+    const safe = { ...state.safeSpot };
+    state.player.y = 2000;
+    stepFixed(state, still(), []);
+    expect(state.mode).toBe('play');
+    expect(state.hearts).toBe(2);
+    expect(state.player.x).toBe(safe.x);
+    expect(state.player.y).toBe(safe.y);
+    expect(state.player.inv).toBeGreaterThan(0);
+    expect(state.chaser.x).toBeLessThan(safe.x);
   });
 });

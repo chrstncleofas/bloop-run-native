@@ -11,6 +11,7 @@ import {
   PLAYABLE_CHARACTERS,
   type CharacterFeature,
 } from '@/content/characters';
+import { Entrance } from '@/components/Entrance';
 import { useGameStore } from '@/store/useGameStore';
 
 const LOCKED_HINTS: Record<string, string> = {
@@ -107,26 +108,28 @@ export default function GalleryScreen() {
           onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
           contentContainerStyle={styles.list}
         >
-          {items.map((item) => {
+          {items.map((item, i) => {
             const met = metIds.includes(item.id) || ownedIds.includes(item.id);
             return (
-              <View key={item.id} style={[styles.card, !met && styles.cardUnmet]}>
-                <HeroAvatarBadge
-                  id={item.id}
-                  feat={item.feat}
-                  body={item.body}
-                  dark={item.dark}
-                  accent={item.accent}
-                  locked={!met}
-                />
-                <Text style={styles.role}>{item.role.toUpperCase()}</Text>
-                <Text style={styles.name}>{met ? item.name : '???'}</Text>
-                <Text style={styles.desc}>
-                  {met
-                    ? item.description
-                    : (LOCKED_HINTS[item.id] ?? 'Encounter this character in Bikini Bottom to unlock.')}
-                </Text>
-              </View>
+              <Entrance key={item.id} order={Math.min(i, 6)}>
+                <View style={[styles.card, !met && styles.cardUnmet]}>
+                  <HeroAvatarBadge
+                    id={item.id}
+                    feat={item.feat}
+                    body={item.body}
+                    dark={item.dark}
+                    accent={item.accent}
+                    locked={!met}
+                  />
+                  <Text style={styles.role}>{item.role.toUpperCase()}</Text>
+                  <Text style={styles.name}>{met ? item.name : '???'}</Text>
+                  <Text style={styles.desc}>
+                    {met
+                      ? item.description
+                      : (LOCKED_HINTS[item.id] ?? 'Encounter this character in Bikini Bottom to unlock.')}
+                  </Text>
+                </View>
+              </Entrance>
             );
           })}
         </ScrollView>

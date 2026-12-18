@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { PLAYABLE_CHARACTERS } from '@/content/characters';
+import { rateRun } from '@/engine/goals';
 import {
   createDefaultSave,
   parseAndMigrateSave,
@@ -83,10 +84,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   recordLevelResult: (levelIndex, shellsCollected, clearSeconds, tookDamage) => {
-    const timeLimits = [65, 95, 135];
-    const targetSec = timeLimits[levelIndex] ?? 90;
-    const earnedTime = clearSeconds <= targetSec;
-    const earnedNoDmg = !tookDamage;
+    const run = rateRun(levelIndex, shellsCollected, clearSeconds, tookDamage);
 
     set((state) => {
       const nextBest = Math.max(state.bestLevelCleared, Math.min(3, levelIndex + 1));
@@ -97,8 +95,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       };
       const updated = {
         shells: Math.max(prev.shells, Math.min(3, shellsCollected)),
-        timeMedal: prev.timeMedal || earnedTime,
-        noDamageMedal: prev.noDamageMedal || earnedNoDmg,
+        timeMedal: prev.timeMedal || run.fast,
+        noDamageMedal: prev.noDamageMedal || run.noDamage,
       };
       const levelStats = { ...state.levelStats, [levelIndex]: updated };
       const next: SaveData = { ...state, bestLevelCleared: nextBest, levelStats };

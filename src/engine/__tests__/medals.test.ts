@@ -18,6 +18,7 @@ describe('medals survive a checkpoint retry honestly', () => {
 
   it('falling into a pit forfeits it through the game step too', () => {
     const state = newState();
+    state.hearts = 1;
     state.player.y = 2000;
     stepFixed(state, { ...idle }, []);
     expect(state.deathReason).toBe('pit');

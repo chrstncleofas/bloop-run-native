@@ -14,6 +14,7 @@ import { ArcadeButton } from '@/components/ArcadeButton';
 import { CartoonPortrait } from '@/components/CartoonPortrait';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { getCharacterById } from '@/content/characters';
+import { Entrance } from '@/components/Entrance';
 import { useGameStore } from '@/store/useGameStore';
 
 export default function TitleScreen() {
@@ -78,43 +79,51 @@ export default function TitleScreen() {
       </View>
 
       <View style={styles.center}>
-        <Animated.View style={[styles.castRow, emblemStyle]}>
-          <View style={styles.sideHero}>
-            <CartoonPortrait id="patrick" size={compact ? 56 : 70} />
-          </View>
-          <View style={styles.heroCard}>
-            <CartoonPortrait id={hero.id} size={compact ? 80 : 102} />
-          </View>
-          <View style={styles.sideHero}>
-            <CartoonPortrait id="gary" size={compact ? 50 : 62} />
-          </View>
-        </Animated.View>
-
-        <View style={styles.titleWrap}>
-          <Text style={styles.titleShadow}>SPONGEBOB RUN</Text>
-          <Text style={[styles.title, { color: '#ffe93b' }]}>SPONGEBOB RUN</Text>
-        </View>
-
-        <Text style={styles.subtitle}>
-          Dash, jump, and swim through Bikini Bottom while outrunning the Alaskan Bull Worm!
-        </Text>
-
-        <View style={styles.row}>
-          <Animated.View style={playStyle}>
-            <ArcadeButton
-              variant="primary"
-              pulse
-              onPress={() => router.push('/levels')}
-              style={styles.primaryBtn}
-            >
-              <Text style={styles.primaryText}>PLAY NOW</Text>
-            </ArcadeButton>
+        <Entrance order={0}>
+          <Animated.View style={[styles.castRow, emblemStyle]}>
+            <View style={styles.sideHero}>
+              <CartoonPortrait id="patrick" size={compact ? 56 : 70} />
+            </View>
+            <View style={styles.heroCard}>
+              <CartoonPortrait id={hero.id} size={compact ? 80 : 102} />
+            </View>
+            <View style={styles.sideHero}>
+              <CartoonPortrait id="gary" size={compact ? 50 : 62} />
+            </View>
           </Animated.View>
+        </Entrance>
 
-          <ArcadeButton label="SHOP" variant="gold" onPress={() => router.push('/shop')} />
-          <ArcadeButton label="GALLERY" variant="ocean" onPress={() => router.push('/gallery')} />
-          <ArcadeButton label="SETTINGS" variant="ocean" onPress={() => router.push('/settings')} />
-        </View>
+        <Entrance order={1}>
+          <View style={styles.titleWrap}>
+            <Text style={styles.titleShadow}>SPONGEBOB RUN</Text>
+            <Text style={[styles.title, { color: '#ffe93b' }]}>SPONGEBOB RUN</Text>
+          </View>
+        </Entrance>
+
+        <Entrance order={2}>
+          <Text style={styles.subtitle}>
+            Dash, jump, and swim through Bikini Bottom while outrunning the Alaskan Bull Worm!
+          </Text>
+        </Entrance>
+
+        <Entrance order={3} style={styles.fullRow}>
+          <View style={styles.row}>
+            <Animated.View style={playStyle}>
+              <ArcadeButton
+                variant="primary"
+                pulse
+                onPress={() => router.push('/levels')}
+                style={styles.primaryBtn}
+              >
+                <Text style={styles.primaryText}>PLAY NOW</Text>
+              </ArcadeButton>
+            </Animated.View>
+
+            <ArcadeButton label="SHOP" variant="gold" onPress={() => router.push('/shop')} />
+            <ArcadeButton label="GALLERY" variant="ocean" onPress={() => router.push('/gallery')} />
+            <ArcadeButton label="SETTINGS" variant="ocean" onPress={() => router.push('/settings')} />
+          </View>
+        </Entrance>
       </View>
     </SafeAreaView>
   );
@@ -191,6 +200,7 @@ const styles = StyleSheet.create({
   pillLabel: { color: '#9fc6e0', fontWeight: '800', fontSize: 11, letterSpacing: 0.8 },
   pillText: { color: '#ffffff', fontWeight: '900', fontSize: 14 },
   pillGold: { color: '#ffe033', fontWeight: '900', fontSize: 15 },
+  fullRow: { alignSelf: 'stretch', alignItems: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, zIndex: 2 },
   castRow: {
     flexDirection: 'row',

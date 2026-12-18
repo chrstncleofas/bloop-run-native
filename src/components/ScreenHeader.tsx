@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ArcadeButton } from '@/components/ArcadeButton';
 import { safeBack } from '@/utils/navigation';
+import { Entrance } from '@/components/Entrance';
 
 interface ScreenHeaderProps {
   title: string;
@@ -13,18 +14,20 @@ export function ScreenHeader({ title, right }: ScreenHeaderProps) {
   const router = useRouter();
 
   return (
-    <View style={styles.header}>
-      <ArcadeButton
-        label="< BACK"
-        variant="ocean"
-        onPress={() => safeBack(router)}
-        style={styles.backBtn}
-      />
-      <Text style={styles.title} numberOfLines={1}>
-        {title}
-      </Text>
-      <View style={styles.rightSlot}>{right}</View>
-    </View>
+    <Entrance>
+      <View style={styles.header}>
+        <ArcadeButton
+          label="< BACK"
+          variant="ocean"
+          onPress={() => safeBack(router)}
+          style={styles.backBtn}
+        />
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
+        <View style={styles.rightSlot}>{right}</View>
+      </View>
+    </Entrance>
   );
 }
 

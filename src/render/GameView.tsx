@@ -13,11 +13,12 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, useSharedValue, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { playCharacterVoice, playEngineEvents, preloadAudio, stopAllVoices } from '@/audio/soundManager';
 import { getCharacterById } from '@/content/characters';
-import { VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
+import { TIME_TARGET_SECONDS, VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
+import { rateRun, tutorialHint } from '@/engine/goals';
 import { buildLevel } from '@/engine/levelGen';
 import { createGameState, respawnAtCheckpoint, stepGame } from '@/engine/step';
 import type { DeathReason, GameInput, PlayMode } from '@/engine/types';
@@ -39,6 +40,8 @@ interface HudSnapshot {
   deathReason: DeathReason;
   hasCheckpoint: boolean;
   clearSeconds: number;
+  tookDamage: boolean;
+  toast: { key: string; text: string; color: string } | null;
 }
 
 function formatDeathReason(reason: DeathReason): string {
@@ -60,6 +63,34 @@ function formatDeathReason(reason: DeathReason): string {
     default:
       return 'Try again!';
   }
+}
+
+function StarRow({ levelIndex, hud }: { levelIndex: number; hud: HudSnapshot }) {
+  const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
+  const run = rateRun(levelIndex, hud.shells, hud.clearSeconds, hud.tookDamage);
+  const stars = [
+    { earned: run.allShells, label: `SHELLS ${hud.shells}/3` },
+    { earned: run.fast, label: `${hud.clearSeconds}s / ${TIME_TARGET_SECONDS[levelIndex]}s` },
+    { earned: run.noDamage, label: 'NO HITS' },
+  ];
+  return (
+    <View style={styles.starRow}>
+      {stars.map((star, i) => (
+        <Animated.View
+          entering={reduceMotion ? undefined : ZoomIn.delay(250 + i * 250).springify()}
+          key={star.label}
+          style={styles.star}
+          accessible
+          accessibilityLabel={`${star.label}: ${star.earned ? 'earned' : 'not earned'}`}
+        >
+          <Text style={[styles.starIcon, !star.earned && styles.starMissed]}>
+            {star.earned ? '★' : '☆'}
+          </Text>
+          <Text style={styles.starLabel}>{star.label}</Text>
+        </Animated.View>
+      ))}
+    </View>
+  );
 }
 
 export interface GameViewProps {
@@ -133,6 +164,8 @@ export default function GameView({ levelIndex }: GameViewProps) {
     deathReason: null,
     hasCheckpoint: false,
     clearSeconds: 0,
+    tookDamage: false,
+    toast: null,
   });
 
   const showKeyboardHint =
@@ -253,7 +286,14 @@ export default function GameView({ levelIndex }: GameViewProps) {
           banner = 'RUN!! ALASKAN BULL WORM!';
         } else if (state.level.boss && state.level.boss.intro > 0) {
           banner = 'ROBO-PLANKTON! STOMP HIS CROWN 3 TIMES!';
+        } else {
+          banner = tutorialHint(levelIndex, state.player.x - state.level.spawn.x);
         }
+
+        const pop = state.pops[state.pops.length - 1];
+        const toast = pop
+          ? { key: `${pop.txt}-${state.tick - pop.t}`, text: pop.txt, color: pop.col }
+          : null;
 
         const clearSec = Math.max(1, Math.round(state.runTime / 60));
 
@@ -267,6 +307,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
             prev.bossActive === bActive &&
             prev.bossHp === bHp &&
             prev.banner === banner &&
+            prev.toast?.key === toast?.key &&
             prev.deathReason === state.deathReason &&
             prev.hasCheckpoint === state.hasCheckpoint
           ) {
@@ -284,6 +325,8 @@ export default function GameView({ levelIndex }: GameViewProps) {
             deathReason: state.deathReason,
             hasCheckpoint: state.hasCheckpoint,
             clearSeconds: clearSec,
+            tookDamage: state.tookDamage,
+            toast,
           };
         });
       }
@@ -317,6 +360,25 @@ export default function GameView({ levelIndex }: GameViewProps) {
           <Picture picture={pictureSV} />
         </Group>
       </Canvas>
+
+      {hud.mode === 'play' && !paused && hud.toast && (
+        <Animated.View
+          key={hud.toast.key}
+          entering={reduceMotion ? undefined : ZoomIn.duration(180)}
+          style={styles.toastWrap}
+          pointerEvents="none"
+        >
+          <Text style={[styles.toastText, { color: hud.toast.color }]}>{hud.toast.text}</Text>
+        </Animated.View>
+      )}
+
+      {hud.mode === 'play' && !paused && (
+        <TouchControls
+          onLeftChange={handleLeftChange}
+          onRightChange={handleRightChange}
+          onJumpChange={handleJumpChange}
+        />
+      )}
 
       {/* Modern Pill HUD */}
       <View
@@ -368,27 +430,19 @@ export default function GameView({ levelIndex }: GameViewProps) {
       </View>
 
       {hud.mode === 'play' && !paused && hud.banner && (
-        <View style={styles.bannerWrap} pointerEvents="none">
+        <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(220)} style={styles.bannerWrap} pointerEvents="none">
           <View style={styles.bannerPill}>
             <Text style={styles.bannerText}>{hud.banner}</Text>
           </View>
-        </View>
-      )}
-
-      {hud.mode === 'play' && !paused && (
-        <TouchControls
-          onLeftChange={handleLeftChange}
-          onRightChange={handleRightChange}
-          onJumpChange={handleJumpChange}
-        />
+        </Animated.View>
       )}
 
       {paused && (
-        <View style={styles.modal}>
+        <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(220)} style={styles.modal}>
           <Text style={styles.modalTitle}>PAUSED</Text>
           {showKeyboardHint && (
             <Text style={styles.controlsHint}>
-              Move: Arrow Keys / A, D   •   Jump / Swim: Space / W   •   Pause: P
+              Move: Arrow Keys / A, D   •   Jump / Swim: Space / W (twice = bubble jump)   •   Pause: P
             </Text>
           )}
           <View style={styles.modalRow}>
@@ -416,6 +470,8 @@ export default function GameView({ levelIndex }: GameViewProps) {
                   deathReason: null,
                   hasCheckpoint: false,
                   clearSeconds: 0,
+                  tookDamage: false,
+                  toast: null,
                 });
                 setPaused(false);
               }}
@@ -426,20 +482,19 @@ export default function GameView({ levelIndex }: GameViewProps) {
               <Text style={styles.modalBtnText}>QUIT</Text>
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       )}
 
       {hud.mode === 'clear' && (
-        <View style={styles.modal}>
+        <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(220)} style={styles.modal}>
           <Text style={styles.modalTitle}>
             {levelIndex >= 2 ? 'YOU SAVED BIKINI BOTTOM!' : 'STAGE CLEAR!'}
           </Text>
           {levelIndex >= 2 && (
             <Text style={styles.victorySub}>The Krusty Krab formula is safe once again!</Text>
           )}
-          <Text style={styles.modalSub}>
-            Patties: {hud.pearls}   •   Glow Shells: {hud.shells}/3   •   Time: {hud.clearSeconds}s
-          </Text>
+          <StarRow levelIndex={levelIndex} hud={hud} />
+          <Text style={styles.modalSub}>Patties: {hud.pearls}</Text>
           <View style={styles.modalRow}>
             {levelIndex < 2 ? (
               <Pressable
@@ -462,11 +517,11 @@ export default function GameView({ levelIndex }: GameViewProps) {
               <Text style={styles.modalBtnText}>STAGE SELECT</Text>
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       )}
 
       {hud.mode === 'gameover' && (
-        <View style={styles.modal}>
+        <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(220)} style={styles.modal}>
           <Text style={styles.modalTitle}>WIPEOUT!</Text>
           <Text style={styles.modalReason}>{formatDeathReason(hud.deathReason)}</Text>
           <Text style={styles.modalSub}>
@@ -510,6 +565,8 @@ export default function GameView({ levelIndex }: GameViewProps) {
                   deathReason: null,
                   hasCheckpoint: false,
                   clearSeconds: 0,
+                  tookDamage: false,
+                  toast: null,
                 });
               }}
             >
@@ -519,7 +576,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
               <Text style={styles.modalBtnText}>QUIT</Text>
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
       )}
     </View>
   );
@@ -586,6 +643,14 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#ffe93b',
   },
+  toastWrap: { position: 'absolute', top: 100, left: 0, right: 0, alignItems: 'center' },
+  toastText: {
+    fontSize: 24,
+    fontWeight: '900',
+    textShadowColor: '#041e36',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
+  },
   bannerText: { color: '#ffe93b', fontSize: 14, fontWeight: '900', letterSpacing: 1 },
   bossBar: {
     backgroundColor: 'rgba(179,38,30,0.85)',
@@ -612,6 +677,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 16,
   },
+  starRow: { flexDirection: 'row', gap: 28 },
+  star: { alignItems: 'center', minWidth: 84 },
+  starIcon: { color: '#ffe033', fontSize: 52, lineHeight: 58 },
+  starMissed: { color: 'rgba(255,255,255,0.35)' },
+  starLabel: { color: '#cfefff', fontSize: 12, fontWeight: '900' },
   modalTitle: { color: '#ffe033', fontSize: 36, fontWeight: '900' },
   modalSub: { color: '#cfefff', fontSize: 16, fontWeight: '800', textAlign: 'center' },
   modalReason: { color: '#ffd1d9', fontSize: 15, fontWeight: '700', textAlign: 'center', maxWidth: 460 },

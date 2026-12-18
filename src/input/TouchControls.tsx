@@ -1,8 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const TOUCH_SIZE = 176; // bigger than the wheel so a thumb that lands nearby still counts
+const WHEEL_SIZE = 128;
+const KNOB_SIZE = 58;
+const DEAD_ZONE = 10; // px from centre before the hero starts walking
+const KNOB_TRAVEL = (WHEEL_SIZE - KNOB_SIZE) / 2;
+const JUMP_SIZE = 96;
 
 interface TouchControlsProps {
   onLeftChange: (pressed: boolean) => void;
@@ -10,193 +17,166 @@ interface TouchControlsProps {
   onJumpChange: (pressed: boolean) => void;
 }
 
-export function TouchControls({
-  onLeftChange,
-  onRightChange,
-  onJumpChange,
-}: TouchControlsProps) {
+/** Walk with the wheel, jump with the button or by tapping anywhere else. Render below the HUD so PAUSE stays tappable. */
+export function TouchControls({ onLeftChange, onRightChange, onJumpChange }: TouchControlsProps) {
   const insets = useSafeAreaInsets();
+  const knobX = useSharedValue(0);
+  const jumpFingers = useSharedValue(0);
+  const [buttonHeld, setButtonHeld] = useState(false);
 
-  const [leftHeld, setLeftHeld] = useState(false);
-  const [rightHeld, setRightHeld] = useState(false);
-  const [jumpHeld, setJumpHeld] = useState(false);
+  // The button and the screen can be held together. Every new finger is a new press
+  // (so the bubble jump works), and the jump lets go only when the last finger does.
+  const pressJump = useCallback(() => {
+    jumpFingers.set(jumpFingers.get() + 1);
+    onJumpChange(false);
+    onJumpChange(true);
+  }, [jumpFingers, onJumpChange]);
+  const releaseJump = useCallback(() => {
+    jumpFingers.set(Math.max(0, jumpFingers.get() - 1));
+    if (jumpFingers.get() === 0) onJumpChange(false);
+  }, [jumpFingers, onJumpChange]);
 
-  const leftPress = useSharedValue(0);
-  const rightPress = useSharedValue(0);
-  const jumpPress = useSharedValue(0);
-
-  useEffect(() => {
-    leftPress.value = withSpring(leftHeld ? 1 : 0, { damping: 14, stiffness: 340 });
-  }, [leftHeld, leftPress]);
-
-  useEffect(() => {
-    rightPress.value = withSpring(rightHeld ? 1 : 0, { damping: 14, stiffness: 340 });
-  }, [rightHeld, rightPress]);
-
-  useEffect(() => {
-    jumpPress.value = withSpring(jumpHeld ? 1 : 0, { damping: 14, stiffness: 340 });
-  }, [jumpHeld, jumpPress]);
-
-  const leftGesture = useMemo(
-    () =>
-      Gesture.Pan()
-        .minDistance(0)
-        .onBegin(() => {
-          setLeftHeld(true);
-          onLeftChange(true);
-        })
-        .onFinalize(() => {
-          setLeftHeld(false);
-          onLeftChange(false);
-        })
-        .runOnJS(true),
-    [onLeftChange]
+  // Pausing or dying unmounts the controls mid-press, so let go of everything.
+  useEffect(
+    () => () => {
+      onLeftChange(false);
+      onRightChange(false);
+      onJumpChange(false);
+    },
+    [onLeftChange, onRightChange, onJumpChange]
   );
 
-  const rightGesture = useMemo(
-    () =>
-      Gesture.Pan()
-        .minDistance(0)
-        .onBegin(() => {
-          setRightHeld(true);
-          onRightChange(true);
-        })
-        .onFinalize(() => {
-          setRightHeld(false);
-          onRightChange(false);
-        })
-        .runOnJS(true),
-    [onRightChange]
-  );
+  const wheelGesture = useMemo(() => {
+    const steer = (x: number) => {
+      const dx = x - TOUCH_SIZE / 2;
+      knobX.set(Math.max(-KNOB_TRAVEL, Math.min(KNOB_TRAVEL, dx)));
+      onLeftChange(dx < -DEAD_ZONE);
+      onRightChange(dx > DEAD_ZONE);
+    };
+    return Gesture.Pan()
+      .minDistance(0)
+      .shouldCancelWhenOutside(false)
+      .onBegin((e) => steer(e.x))
+      .onUpdate((e) => steer(e.x))
+      .onFinalize(() => {
+        knobX.set(withSpring(0, { damping: 14, stiffness: 340 }));
+        onLeftChange(false);
+        onRightChange(false);
+      })
+      .runOnJS(true);
+  }, [knobX, onLeftChange, onRightChange]);
 
   const jumpGesture = useMemo(
     () =>
       Gesture.Pan()
         .minDistance(0)
-        .onBegin(() => {
-          setJumpHeld(true);
-          onJumpChange(true);
-        })
-        .onFinalize(() => {
-          setJumpHeld(false);
-          onJumpChange(false);
-        })
+        .shouldCancelWhenOutside(false)
+        .onBegin(pressJump)
+        .onFinalize(releaseJump)
         .runOnJS(true),
-    [onJumpChange]
+    [pressJump, releaseJump]
   );
 
-  const leftAnim = useAnimatedStyle(() => ({
-    transform: [{ translateY: leftPress.value * 3 }, { scale: 1 - leftPress.value * 0.08 }],
-  }));
-  const rightAnim = useAnimatedStyle(() => ({
-    transform: [{ translateY: rightPress.value * 3 }, { scale: 1 - rightPress.value * 0.08 }],
-  }));
-  const jumpAnim = useAnimatedStyle(() => ({
-    transform: [{ translateY: jumpPress.value * 3 }, { scale: 1 - jumpPress.value * 0.08 }],
-  }));
+  const buttonGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .minDistance(0)
+        .shouldCancelWhenOutside(false)
+        .onBegin(() => {
+          setButtonHeld(true);
+          pressJump();
+        })
+        .onFinalize(() => {
+          setButtonHeld(false);
+          releaseJump();
+        })
+        .runOnJS(true),
+    [pressJump, releaseJump]
+  );
+
+  const knobAnim = useAnimatedStyle(() => ({ transform: [{ translateX: knobX.get() }] }));
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
-      <View
-        style={[
-          styles.leftCluster,
-          { left: Math.max(16, insets.left + 8), bottom: Math.max(16, insets.bottom + 8) },
-        ]}
-      >
-        <GestureDetector gesture={leftGesture}>
-          <Animated.View style={[styles.dpadBtn, leftAnim]}>
-            <View style={styles.gloss} pointerEvents="none" />
-            <Text style={styles.btnLabel}>{'<'}</Text>
-          </Animated.View>
-        </GestureDetector>
-        <GestureDetector gesture={rightGesture}>
-          <Animated.View style={[styles.dpadBtn, rightAnim]}>
-            <View style={styles.gloss} pointerEvents="none" />
-            <Text style={styles.btnLabel}>{'>'}</Text>
-          </Animated.View>
-        </GestureDetector>
-      </View>
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      <GestureDetector gesture={jumpGesture}>
+        <View style={StyleSheet.absoluteFill} accessibilityLabel="Tap to jump" />
+      </GestureDetector>
 
-      <View
-        style={[
-          styles.rightCluster,
-          { right: Math.max(16, insets.right + 8), bottom: Math.max(16, insets.bottom + 8) },
-        ]}
-      >
-        <GestureDetector gesture={jumpGesture}>
-          <Animated.View style={[styles.jumpBtn, jumpAnim]}>
-            <View style={styles.gloss} pointerEvents="none" />
-            <Text style={styles.jumpLabel}>JUMP</Text>
-            <Text style={styles.swimLabel}>SWIM</Text>
-          </Animated.View>
-        </GestureDetector>
-      </View>
+      <GestureDetector gesture={buttonGesture}>
+        <View
+          style={[
+            styles.jumpBtn,
+            buttonHeld && styles.jumpBtnHeld,
+            { right: Math.max(20, insets.right + 12), bottom: Math.max(20, insets.bottom + 12) },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel="Jump"
+        >
+          <Text style={styles.jumpLabel}>JUMP</Text>
+        </View>
+      </GestureDetector>
+
+      <GestureDetector gesture={wheelGesture}>
+        <View
+          style={[styles.touchArea, { left: insets.left, bottom: insets.bottom }]}
+          accessibilityLabel="Walk wheel"
+        >
+          <View style={styles.wheel} pointerEvents="none">
+            <Text style={styles.arrow}>{'‹'}</Text>
+            <Text style={styles.arrow}>{'›'}</Text>
+            <Animated.View style={[styles.knob, knobAnim]} />
+          </View>
+        </View>
+      </GestureDetector>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: 'flex-end',
-  },
-  leftCluster: {
+  touchArea: {
     position: 'absolute',
-    flexDirection: 'row',
-    gap: 10,
-  },
-  rightCluster: {
-    position: 'absolute',
-  },
-  dpadBtn: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: 'rgba(17,94,163,0.78)',
-    borderWidth: 2.5,
-    borderColor: '#7dd3fc',
-    borderBottomWidth: 5,
-    borderBottomColor: '#072a4a',
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
-  gloss: {
+  wheel: {
+    width: WHEEL_SIZE,
+    height: WHEEL_SIZE,
+    borderRadius: WHEEL_SIZE / 2,
+    backgroundColor: 'rgba(17,94,163,0.45)',
+    borderWidth: 3,
+    borderColor: '#7dd3fc',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+  },
+  arrow: { color: '#ffffff', fontSize: 30, fontWeight: '900' },
+  knob: {
     position: 'absolute',
-    top: 3,
-    left: 10,
-    right: 10,
-    height: 8,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.28)',
-  },
-  btnLabel: {
-    color: '#ffffff',
-    fontSize: 25,
-    fontWeight: '900',
+    left: KNOB_TRAVEL - 3,
+    top: KNOB_TRAVEL - 3,
+    width: KNOB_SIZE,
+    height: KNOB_SIZE,
+    borderRadius: KNOB_SIZE / 2,
+    backgroundColor: 'rgba(255,224,51,0.92)',
+    borderWidth: 3,
+    borderColor: '#072a4a',
   },
   jumpBtn: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    backgroundColor: 'rgba(255,106,77,0.88)',
-    borderWidth: 2.5,
+    position: 'absolute',
+    width: JUMP_SIZE,
+    height: JUMP_SIZE,
+    borderRadius: JUMP_SIZE / 2,
+    backgroundColor: 'rgba(255,106,77,0.9)',
+    borderWidth: 3,
     borderColor: '#ffe033',
-    borderBottomWidth: 6,
+    borderBottomWidth: 7,
     borderBottomColor: '#a82c14',
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
-  jumpLabel: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 0.6,
-  },
-  swimLabel: {
-    color: '#ffe033',
-    fontSize: 10,
-    fontWeight: '900',
-  },
+  jumpBtnHeld: { transform: [{ scale: 0.9 }], borderBottomWidth: 3 },
+  jumpLabel: { color: '#ffffff', fontSize: 19, fontWeight: '900', letterSpacing: 1 },
 });

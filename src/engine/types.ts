@@ -226,6 +226,10 @@ export interface GameState {
   level: LevelData;
   player: PlayerState;
   chaser: ChaserState;
+  /** Last solid footing, where a pit fall puts the player back. */
+  safeSpot: { x: number; y: number };
+  combo: number;
+  lastPearlTick: number;
   checkpoint: { x: number; y: number };
   mode: PlayMode;
   modeSteps: number;

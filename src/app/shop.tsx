@@ -7,6 +7,7 @@ import { HeroAvatarBadge } from '@/components/HeroAvatarBadge';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { PLAYABLE_CHARACTERS } from '@/content/characters';
+import { Entrance } from '@/components/Entrance';
 import { useGameStore } from '@/store/useGameStore';
 
 export default function ShopScreen() {
@@ -90,7 +91,7 @@ export default function ShopScreen() {
           onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
           contentContainerStyle={styles.list}
         >
-          {PLAYABLE_CHARACTERS.map((ch) => {
+          {PLAYABLE_CHARACTERS.map((ch, i) => {
             const owned = ownedIds.includes(ch.id);
             const selected = selectedId === ch.id;
             const locked = !owned && bestLevelCleared < ch.reqLevel;
@@ -101,35 +102,36 @@ export default function ShopScreen() {
             else if (locked) actionLabel = `CLEAR STAGE ${ch.reqLevel}`;
 
             return (
-              <Pressable
-                key={ch.id}
-                style={({ pressed }) => [
-                  styles.card,
-                  selected && styles.cardSelected,
-                  locked && styles.cardLocked,
-                  pressed && { transform: [{ scale: 0.97 }] },
-                ]}
-                onPress={() => handlePress(ch.id, ch.name, ch.reqLevel, ch.cost, ch.says.win[0] ?? ch.says.jump[0])}
-              >
-                <HeroAvatarBadge
-                  id={ch.id}
-                  feat={ch.feat}
-                  body={ch.body}
-                  dark={ch.dark}
-                  accent={ch.accent}
-                />
-                <Text style={styles.name}>{ch.name}</Text>
-                <Text style={styles.perk}>{ch.perkLabel}</Text>
-                {locked && <Text style={styles.priceHint}>{ch.cost} PATTIES</Text>}
-                <View
-                  style={[
-                    styles.statusPill,
-                    selected ? styles.pillSel : owned ? styles.pillOwned : styles.pillBuy,
+              <Entrance key={ch.id} order={i}>
+                <Pressable
+                    style={({ pressed }) => [
+                    styles.card,
+                    selected && styles.cardSelected,
+                    locked && styles.cardLocked,
+                    pressed && { transform: [{ scale: 0.97 }] },
                   ]}
+                  onPress={() => handlePress(ch.id, ch.name, ch.reqLevel, ch.cost, ch.says.win[0] ?? ch.says.jump[0])}
                 >
-                  <Text style={styles.statusText}>{actionLabel}</Text>
-                </View>
-              </Pressable>
+                  <HeroAvatarBadge
+                    id={ch.id}
+                    feat={ch.feat}
+                    body={ch.body}
+                    dark={ch.dark}
+                    accent={ch.accent}
+                  />
+                  <Text style={styles.name}>{ch.name}</Text>
+                  <Text style={styles.perk}>{ch.perkLabel}</Text>
+                  {locked && <Text style={styles.priceHint}>{ch.cost} PATTIES</Text>}
+                  <View
+                    style={[
+                      styles.statusPill,
+                      selected ? styles.pillSel : owned ? styles.pillOwned : styles.pillBuy,
+                    ]}
+                  >
+                    <Text style={styles.statusText}>{actionLabel}</Text>
+                  </View>
+                </Pressable>
+              </Entrance>
             );
           })}
         </ScrollView>

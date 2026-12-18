@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OceanBackdrop } from '@/components/OceanBackdrop';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Entrance } from '@/components/Entrance';
 import { useGameStore } from '@/store/useGameStore';
 
 export default function SettingsScreen() {
@@ -23,46 +24,50 @@ export default function SettingsScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.panel}>
-          <View style={styles.row}>
-            <Text style={styles.label}>Sound Effects</Text>
-            <Switch value={settings.soundEnabled} onValueChange={setSoundEnabled} />
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Haptics (Vibration)</Text>
-            <Switch value={settings.hapticsEnabled} onValueChange={setHapticsEnabled} />
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Reduce Motion (Disables screen shake & flashes)</Text>
-            <Switch value={settings.reduceMotion} onValueChange={setReduceMotion} />
-          </View>
-        </View>
-
-        <View style={styles.resetSection}>
-          {!confirmReset ? (
-            <Pressable style={styles.resetBtn} onPress={() => setConfirmReset(true)}>
-              <Text style={styles.resetText}>RESET PROGRESS</Text>
-            </Pressable>
-          ) : (
-            <View style={styles.confirmCard}>
-              <Text style={styles.confirmWarn}>Erase all pearls & character unlocks?</Text>
-              <View style={styles.confirmBtns}>
-                <Pressable
-                  style={styles.confirmYes}
-                  onPress={() => {
-                    resetProgress();
-                    setConfirmReset(false);
-                  }}
-                >
-                  <Text style={styles.resetText}>CONFIRM RESET</Text>
-                </Pressable>
-                <Pressable style={styles.cancelBtn} onPress={() => setConfirmReset(false)}>
-                  <Text style={styles.cancelText}>CANCEL</Text>
-                </Pressable>
-              </View>
+        <Entrance order={1}>
+          <View style={styles.panel}>
+            <View style={styles.row}>
+              <Text style={styles.label}>Sound Effects</Text>
+              <Switch value={settings.soundEnabled} onValueChange={setSoundEnabled} />
             </View>
-          )}
-        </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Haptics (Vibration)</Text>
+              <Switch value={settings.hapticsEnabled} onValueChange={setHapticsEnabled} />
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Reduce Motion (Disables screen shake & flashes)</Text>
+              <Switch value={settings.reduceMotion} onValueChange={setReduceMotion} />
+            </View>
+          </View>
+        </Entrance>
+
+        <Entrance order={2}>
+          <View style={styles.resetSection}>
+            {!confirmReset ? (
+              <Pressable style={styles.resetBtn} onPress={() => setConfirmReset(true)}>
+                <Text style={styles.resetText}>RESET PROGRESS</Text>
+              </Pressable>
+            ) : (
+              <View style={styles.confirmCard}>
+                <Text style={styles.confirmWarn}>Erase all pearls & character unlocks?</Text>
+                <View style={styles.confirmBtns}>
+                  <Pressable
+                    style={styles.confirmYes}
+                    onPress={() => {
+                      resetProgress();
+                      setConfirmReset(false);
+                    }}
+                  >
+                    <Text style={styles.resetText}>CONFIRM RESET</Text>
+                  </Pressable>
+                  <Pressable style={styles.cancelBtn} onPress={() => setConfirmReset(false)}>
+                    <Text style={styles.cancelText}>CANCEL</Text>
+                  </Pressable>
+                </View>
+              </View>
+            )}
+          </View>
+        </Entrance>
       </ScrollView>
     </SafeAreaView>
   );

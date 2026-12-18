@@ -44,24 +44,26 @@ export function drawHeroRig(
     canvas.drawCircle(-16, 20 + pose.armL * 6, 2.8, stroke);
     canvas.drawCircle(16, 20 + pose.armR * 6, 2.8, stroke);
 
-    // Legs + socks + glossy shoes
+    // Legs + socks + glossy shoes with stride lift
+    const lyL = 28 - pose.liftL * 3.5;
+    const lyR = 28 - pose.liftR * 3.5;
     stroke.setColor(Skia.Color(OUTLINE));
     stroke.setStrokeWidth(3.6);
-    canvas.drawLine(-5 + pose.legL * 0.4, 24, -5 + pose.legL, 28, stroke);
-    canvas.drawLine(5 + pose.legR * 0.4, 24, 5 + pose.legR, 28, stroke);
+    canvas.drawLine(-5 + pose.legL * 0.4, 24, -5 + pose.legL, lyL, stroke);
+    canvas.drawLine(5 + pose.legR * 0.4, 24, 5 + pose.legR, lyR, stroke);
     stroke.setColor(Skia.Color('#ffe93b'));
     stroke.setStrokeWidth(2);
-    canvas.drawLine(-5 + pose.legL * 0.4, 24, -5 + pose.legL, 28, stroke);
-    canvas.drawLine(5 + pose.legR * 0.4, 24, 5 + pose.legR, 28, stroke);
+    canvas.drawLine(-5 + pose.legL * 0.4, 24, -5 + pose.legL, lyL, stroke);
+    canvas.drawLine(5 + pose.legR * 0.4, 24, 5 + pose.legR, lyR, stroke);
     fill.setColor(Skia.Color('#ffffff'));
-    canvas.drawRect(Skia.XYWHRect(-7 + pose.legL, 25, 4, 2.8), fill);
-    canvas.drawRect(Skia.XYWHRect(3 + pose.legR, 25, 4, 2.8), fill);
+    canvas.drawRect(Skia.XYWHRect(-7 + pose.legL, lyL - 3, 4, 2.8), fill);
+    canvas.drawRect(Skia.XYWHRect(3 + pose.legR, lyR - 3, 4, 2.8), fill);
     fill.setColor(Skia.Color('#111827'));
-    canvas.drawOval(Skia.XYWHRect(-9.5 + pose.legL, 26.5, 9, 4.8), fill);
-    canvas.drawOval(Skia.XYWHRect(1 + pose.legR, 26.5, 9, 4.8), fill);
+    canvas.drawOval(Skia.XYWHRect(-9.5 + pose.legL, lyL - 1.5, 9, 4.8), fill);
+    canvas.drawOval(Skia.XYWHRect(1 + pose.legR, lyR - 1.5, 9, 4.8), fill);
     fill.setColor(Skia.Color('#ffffff'));
-    canvas.drawCircle(-6.8 + pose.legL, 28, 1.1, fill);
-    canvas.drawCircle(3.5 + pose.legR, 28, 1.1, fill);
+    canvas.drawCircle(-6.8 + pose.legL, lyL, 1.1, fill);
+    canvas.drawCircle(3.5 + pose.legR, lyR, 1.1, fill);
 
     // Two-tone cel-shaded wavy yellow sponge body + thick outline
     fill.setColor(Skia.Color('#d6ba15'));
@@ -211,8 +213,9 @@ export function drawHeroRig(
 
     fill.setColor(Skia.Color('#7fd1c5'));
     for (const lx of [-7, -2.5, 2.5, 7]) {
+      const lift = lx < 0 ? pose.liftL * 2.5 : pose.liftR * 2.5;
       canvas.drawRRect(
-        Skia.RRectXY(Skia.XYWHRect(lx + (lx < 0 ? pose.legL : pose.legR) * 0.5, 24, 3, 6), 1.5, 1.5),
+        Skia.RRectXY(Skia.XYWHRect(lx + (lx < 0 ? pose.legL : pose.legR) * 0.5, 24 - lift, 3, 6), 1.5, 1.5),
         fill
       );
     }
@@ -336,12 +339,19 @@ export function drawFriendNPC(
   tick: number,
   cheering: boolean
 ): void {
-  const bob = Math.sin(tick * 0.1 + x) * (cheering ? 3.5 : 1.5);
+  const wave = Math.sin(tick * 0.14 + x);
+  const bob = wave * (cheering ? 4 : 1.6);
+  const sq = cheering ? Math.sin(tick * 0.28) * 0.08 : Math.sin(tick * 0.08) * 0.03;
+  const blink = (tick % 180) > 173;
   canvas.save();
   canvas.translate(x, y + bob);
+  canvas.scale(1 + sq, 1 - sq);
 
   if (kind === 'mrs_puff') {
+    const finLift = cheering ? Math.sin(tick * 0.35) * 4 : wave * 1.5;
     fill.setColor(Skia.Color('#f7d060'));
+    canvas.drawCircle(-13, -12 + finLift, 4, fill);
+    canvas.drawCircle(13, -12 - finLift, 4, fill);
     canvas.drawCircle(0, -14, 12, fill);
     stroke.setColor(Skia.Color(OUTLINE));
     stroke.setStrokeWidth(1.6);
@@ -350,13 +360,21 @@ export function drawFriendNPC(
     canvas.drawOval(Skia.XYWHRect(-8, -10, 16, 8), fill);
     fill.setColor(Skia.Color('#2563eb'));
     canvas.drawRect(Skia.XYWHRect(-7, -28, 14, 5), fill);
-    fill.setColor(Skia.Color('#ffffff'));
-    canvas.drawCircle(-4, -15, 3, fill);
-    canvas.drawCircle(4, -15, 3, fill);
-    fill.setColor(Skia.Color('#14304a'));
-    canvas.drawCircle(-3.5, -15, 1.4, fill);
-    canvas.drawCircle(4.5, -15, 1.4, fill);
+    if (blink) {
+      stroke.setColor(Skia.Color(OUTLINE));
+      stroke.setStrokeWidth(1.5);
+      canvas.drawLine(-6, -15, -2, -15, stroke);
+      canvas.drawLine(2, -15, 6, -15, stroke);
+    } else {
+      fill.setColor(Skia.Color('#ffffff'));
+      canvas.drawCircle(-4, -15, 3, fill);
+      canvas.drawCircle(4, -15, 3, fill);
+      fill.setColor(Skia.Color('#14304a'));
+      canvas.drawCircle(-3.5, -15, 1.4, fill);
+      canvas.drawCircle(4.5, -15, 1.4, fill);
+    }
   } else if (kind === 'gary') {
+    const stalkSway = Math.sin(tick * 0.16) * 1.8;
     fill.setColor(Skia.Color('#7dd3fc'));
     canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(-10, -8, 20, 8), 4, 4), fill);
     fill.setColor(Skia.Color('#f472b6'));
@@ -365,14 +383,14 @@ export function drawFriendNPC(
     stroke.setStrokeWidth(1.5);
     canvas.drawCircle(-2, -14, 8, stroke);
     stroke.setColor(Skia.Color('#7dd3fc'));
-    canvas.drawLine(5, -8, 6, -18, stroke);
-    canvas.drawLine(9, -8, 10, -18, stroke);
+    canvas.drawLine(5, -8, 6 + stalkSway, -18, stroke);
+    canvas.drawLine(9, -8, 10 + stalkSway, -18, stroke);
     fill.setColor(Skia.Color('#ffffff'));
-    canvas.drawCircle(6, -18, 2.5, fill);
-    canvas.drawCircle(10, -18, 2.5, fill);
+    canvas.drawCircle(6 + stalkSway, -18, 2.5, fill);
+    canvas.drawCircle(10 + stalkSway, -18, 2.5, fill);
     fill.setColor(Skia.Color('#000000'));
-    canvas.drawCircle(6.5, -18, 1.2, fill);
-    canvas.drawCircle(10.5, -18, 1.2, fill);
+    canvas.drawCircle(6.5 + stalkSway, -18, 1.2, fill);
+    canvas.drawCircle(10.5 + stalkSway, -18, 1.2, fill);
   } else {
     fill.setColor(Skia.Color('#e5392b'));
     canvas.drawCircle(0, -18, 11, fill);

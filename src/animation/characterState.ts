@@ -93,14 +93,17 @@ export function computeHeroPose(
     }
     case 'run': {
       const sw = Math.sin(player.anim);
+      const strideBounce = Math.abs(Math.cos(player.anim));
       legL = sw * 4.5;
       legR = -sw * 4.5;
       liftL = Math.max(0, Math.cos(player.anim));
       liftR = Math.max(0, -Math.cos(player.anim));
-      armL = -sw * 0.6;
-      armR = sw * 0.6;
-      bodyTilt = 0.08;
-      accessoryLag = -3 - Math.abs(sw) * 2;
+      armL = -sw * 0.75;
+      armR = sw * 0.75;
+      scaleX = 1 - strideBounce * 0.05;
+      scaleY = 1 + strideBounce * 0.06;
+      bodyTilt = 0.09 + sw * 0.03;
+      accessoryLag = -3 - Math.abs(sw) * 2.5;
       break;
     }
     case 'skid': {

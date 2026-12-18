@@ -1,6 +1,16 @@
 import { Image } from 'expo-image';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { useGameStore } from '@/store/useGameStore';
 
 const PORTRAIT_SVGS: Record<string, string> = {
   spongebob: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -170,9 +180,54 @@ interface CartoonPortraitProps {
   id: string;
   size?: number;
   locked?: boolean;
+  animate?: boolean;
 }
 
-export function CartoonPortrait({ id, size = 68, locked = false }: CartoonPortraitProps) {
+export function CartoonPortrait({
+  id,
+  size = 68,
+  locked = false,
+  animate = true,
+}: CartoonPortraitProps) {
+  const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
+  const pulse = useSharedValue(0);
+
+  const phaseDelay = useMemo(() => {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 700;
+    return h;
+  }, [id]);
+
+  useEffect(() => {
+    if (!animate || locked || reduceMotion) {
+      pulse.value = 0;
+      return;
+    }
+    pulse.value = withDelay(
+      phaseDelay,
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 950, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0, { duration: 950, easing: Easing.inOut(Easing.sin) })
+        ),
+        -1,
+        false
+      )
+    );
+  }, [animate, locked, reduceMotion, phaseDelay, pulse]);
+
+  const animStyle = useAnimatedStyle(() => {
+    const t = pulse.value;
+    return {
+      transform: [
+        { translateY: -t * 3.5 },
+        { scaleX: 1 + (0.5 - Math.abs(t - 0.5)) * 0.05 },
+        { scaleY: 1 - (0.5 - Math.abs(t - 0.5)) * 0.04 },
+        { rotate: `${(t - 0.5) * 4}deg` },
+      ],
+    };
+  });
+
   const svgUri = useMemo(() => {
     const svg = PORTRAIT_SVGS[id];
     if (!svg) return null;
@@ -188,11 +243,13 @@ export function CartoonPortrait({ id, size = 68, locked = false }: CartoonPortra
   }
 
   return (
-    <Image
-      source={{ uri: svgUri }}
-      style={{ width: size, height: size }}
-      contentFit="contain"
-    />
+    <Animated.View style={[{ width: size, height: size }, animStyle]}>
+      <Image
+        source={{ uri: svgUri }}
+        style={{ width: size, height: size }}
+        contentFit="contain"
+      />
+    </Animated.View>
   );
 }
 

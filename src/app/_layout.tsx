@@ -6,14 +6,18 @@ import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useGameStore } from '@/store/useGameStore';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  const hydrate = useGameStore((s) => s.hydrate);
+
   useEffect(() => {
+    hydrate();
     ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE).catch(() => {});
     SplashScreen.hideAsync().catch(() => {});
-  }, []);
+  }, [hydrate]);
 
   return (
     <GestureHandlerRootView style={styles.root}>

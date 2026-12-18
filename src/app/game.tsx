@@ -5,12 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getCharacterById } from '@/content/characters';
 import { VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
 import { buildLevel } from '@/engine/levelGen';
 import { createGameState, stepGame } from '@/engine/step';
 import type { GameInput, PlayMode } from '@/engine/types';
 import { TouchControls } from '@/input/TouchControls';
 import { renderGamePicture } from '@/render/gameRenderer';
+import { useGameStore } from '@/store/useGameStore';
 
 interface HudSnapshot {
   hearts: number;
@@ -33,7 +35,14 @@ export default function GameScreen() {
     pausedRef.current = paused;
   }, [paused]);
 
-  const gameStateRef = useRef(createGameState(buildLevel(levelIndex), levelIndex, 'none'));
+  const selectedId = useGameStore((s) => s.selectedId);
+  const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
+  const addPearls = useGameStore((s) => s.addPearls);
+  const markLevelCleared = useGameStore((s) => s.markLevelCleared);
+  const selectedChar = getCharacterById(selectedId);
+
+  const gameStateRef = useRef(createGameState(buildLevel(levelIndex), levelIndex, selectedChar.perk));
+  const savedClearRef = useRef(false);
   const inputRef = useRef<GameInput>({
     left: false,
     right: false,
@@ -123,8 +132,17 @@ export default function GameScreen() {
 
       const state = gameStateRef.current;
       if (!pausedRef.current) {
-        stepGame(state, inputRef.current, dt);
+        const events = stepGame(state, inputRef.current, dt);
         inputRef.current.jumpJustPressed = false;
+
+        for (let i = 0; i < events.length; i++) {
+          if (events[i].type === 'coin') {
+            addPearls(1);
+          } else if (events[i].type === 'win' && !savedClearRef.current) {
+            savedClearRef.current = true;
+            markLevelCleared(levelIndex + 1);
+          }
+        }
 
         setHud((prev) => {
           if (
@@ -144,12 +162,12 @@ export default function GameScreen() {
         });
       }
 
-      pictureSV.value = renderGamePicture(state, 'bloop', false);
+      pictureSV.value = renderGamePicture(state, selectedChar.id, reduceMotion);
     };
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [pictureSV]);
+  }, [pictureSV, selectedChar.id, reduceMotion, addPearls, markLevelCleared, levelIndex]);
 
   return (
     <View style={styles.container}>
@@ -221,7 +239,12 @@ export default function GameScreen() {
             <Pressable
               style={styles.modalBtn}
               onPress={() => {
-                gameStateRef.current = createGameState(buildLevel(levelIndex), levelIndex, 'none');
+                savedClearRef.current = false;
+                gameStateRef.current = createGameState(
+                  buildLevel(levelIndex),
+                  levelIndex,
+                  selectedChar.perk
+                );
                 setHud({ hearts: 3, lives: 3, pearls: 0, mode: 'play' });
               }}
             >

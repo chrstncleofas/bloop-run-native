@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useGameStore } from '@/store/useGameStore';
+import { svgUri } from '@/utils/svgUri';
 
 const PORTRAIT_SVGS: Record<string, string> = {
   spongebob: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -228,13 +229,13 @@ export function CartoonPortrait({
     };
   });
 
-  const svgUri = useMemo(() => {
+  const uri = useMemo(() => {
     const svg = PORTRAIT_SVGS[id];
     if (!svg) return null;
-    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    return svgUri(svg);
   }, [id]);
 
-  if (locked || !svgUri) {
+  if (locked || !uri) {
     return (
       <View style={[styles.locked, { width: size, height: size, borderRadius: size / 2 }]}>
         <View style={styles.qDot} />
@@ -245,7 +246,7 @@ export function CartoonPortrait({
   return (
     <Animated.View style={[{ width: size, height: size }, animStyle]}>
       <Image
-        source={{ uri: svgUri }}
+        source={{ uri }}
         style={{ width: size, height: size }}
         contentFit="contain"
       />

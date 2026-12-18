@@ -1,56 +1,29 @@
-# Welcome to your Expo app 👋
+# Bloop Run
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An original underwater side-scrolling platformer built with Expo SDK 58, React Native Skia, Reanimated, Gesture Handler, and Zustand.
 
-## Get started
+## Features
+- **Fixed-timestep 60Hz engine** (`src/engine/`) with pure TypeScript physics, swept anti-tunneling collision, coyote time, jump buffering, variable jump height, and swimming mechanics.
+- **3 Seeded Stages:** Glow Meadows, Kelp Forest Rush, and Deep Rock Run culminating in a boss battle against **King Claw**.
+- **Full Original Cast:** 5 playable heroes (Bloop, Puffy, Shelby, Zippy, Gilda) with unique perks, 3 ocean friends (Marlo, Pip, Coralina), 4 enemy types, and Gloom Maw.
+- **Part-Based Skia Character Rig:** Squash and stretch, anticipation, follow-through, idle fidgets, swimming strokes, hurt/scared/win expressions, and a Reduce Motion accessibility toggle.
+- **Offline & Private:** Zero ads, zero analytics, zero accounts, and local save persistence via AsyncStorage.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+## Running Locally
 ```bash
-npm run reset-project
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Running Checks
+```bash
+npx tsc --noEmit
+npx expo lint
+npm test
+npx expo-doctor
+```
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Building Android APK (EAS)
+```bash
+eas login
+eas build -p android --profile preview
+```

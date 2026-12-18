@@ -245,7 +245,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
         </Group>
       </Canvas>
 
-      {/* Safe-area HUD */}
+      {/* Modern Pill HUD */}
       <View
         style={[
           styles.hud,
@@ -253,16 +253,38 @@ export default function GameView({ levelIndex }: GameViewProps) {
         ]}
         pointerEvents="box-none"
       >
-        <Text style={styles.hudText}>
-          Hearts: {hud.hearts}  |  Lives: {hud.lives}  |  Patties: {hud.pearls}  |  {hud.progress}%
-        </Text>
+        <View style={styles.hudLeft}>
+          <View style={styles.hudPill}>
+            <Text style={styles.heartText}>
+              {'♥'.repeat(Math.max(0, hud.hearts))}
+              {'♡'.repeat(Math.max(0, 3 - hud.hearts))}
+            </Text>
+          </View>
+          <View style={styles.hudPill}>
+            <Text style={styles.hudLabel}>LIVES</Text>
+            <Text style={styles.hudVal}>{hud.lives}</Text>
+          </View>
+          <View style={styles.hudPill}>
+            <Text style={styles.hudLabel}>PATTIES</Text>
+            <Text style={styles.hudGold}>{hud.pearls}</Text>
+          </View>
+        </View>
+
+        <View style={styles.progressWrap}>
+          <View style={styles.progressTrack}>
+            <View style={[styles.progressFill, { width: `${hud.progress}%` }]} />
+          </View>
+          <Text style={styles.progressPct}>{hud.progress}%</Text>
+        </View>
+
         {hud.bossActive && (
           <View style={styles.bossBar}>
-            <Text style={styles.bossLabel}>ROBO-PLANKTON: {'*'.repeat(Math.max(0, hud.bossHp))}</Text>
+            <Text style={styles.bossLabel}>ROBO-PLANKTON: {'●'.repeat(Math.max(0, hud.bossHp))}</Text>
           </View>
         )}
+
         <Pressable
-          style={styles.pauseBtn}
+          style={({ pressed }) => [styles.pauseBtn, pressed && { opacity: 0.75 }]}
           onPress={() => {
             clearInputs();
             setPaused((p) => !p);
@@ -349,8 +371,44 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 10,
   },
-  hudText: { color: '#ffffff', fontWeight: '900', fontSize: 15 },
+  hudLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  hudPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(4,22,44,0.72)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+  },
+  heartText: { color: '#ff4d6d', fontSize: 15, fontWeight: '900', letterSpacing: 2 },
+  hudLabel: { color: '#9fc6e0', fontSize: 10, fontWeight: '800' },
+  hudVal: { color: '#ffffff', fontSize: 14, fontWeight: '900' },
+  hudGold: { color: '#ffe033', fontSize: 14, fontWeight: '900' },
+  progressWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(4,22,44,0.72)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+  },
+  progressTrack: {
+    width: 90,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    overflow: 'hidden',
+  },
+  progressFill: { height: '100%', backgroundColor: '#ffe033', borderRadius: 4 },
+  progressPct: { color: '#ffffff', fontSize: 12, fontWeight: '900' },
   bossBar: {
     backgroundColor: 'rgba(179,38,30,0.85)',
     paddingHorizontal: 12,

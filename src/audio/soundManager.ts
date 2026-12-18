@@ -80,8 +80,14 @@ function playSound(key: SoundKey): void {
   const player = getPlayer(key);
   if (!player) return;
   try {
-    player.seekTo(0).catch(() => {});
-    player.play();
+    player
+      .seekTo(0)
+      .then(() => {
+        player.play();
+      })
+      .catch(() => {
+        player.play();
+      });
   } catch {
     // Ignore audio playback errors on unsupported environments
   }

@@ -64,40 +64,51 @@ writeWav('roar.wav', synth(0.48, (t, p) => ({ freq: 115 - p * 55 + Math.sin(t * 
 writeWav('win.wav', synth(0.48, (_, p) => ({ freq: [523, 659, 784, 1047][Math.min(3, Math.floor(p * 4))], amp: 0.4 * (1 - p * 0.5), wave: 'square' })));
 writeWav('tap.wav', synth(0.06, (_, p) => ({ freq: 520 + p * 340, amp: 0.25 * (1 - p), wave: 'sine' })));
 
-// Character-specific voices: SpongeBob (rapid staccato dolphin-chirp laugh)
-writeWav('jump_spongebob.wav', synth(0.15, (t, p) => ({ freq: 540 + p * 420 + Math.sin(t * 75) * 55, amp: 0.34 * (1 - p), wave: 'sine' })));
-writeWav('cheer_spongebob.wav', synth(0.56, (t, p) => {
-  const pulse = Math.max(0, Math.sin(t * Math.PI * 22));
-  const pitch = 720 + Math.sin(t * Math.PI * 11) * 190 + p * 140;
-  return { freq: pitch, amp: 0.36 * pulse * (1 - p * 0.35), wave: 'triangle' };
+// Character-specific voices: dramatically distinct timbres, rhythms & lengths
+// SpongeBob: rapid 1.05s high bubbly staccato laugh ("ba-ha-ha-ha-ha-ha!")
+writeWav('jump_spongebob.wav', synth(0.22, (t, p) => ({ freq: 620 + p * 520 + Math.sin(t * 90) * 80, amp: 0.42 * (1 - p * 0.8), wave: 'sine' })));
+writeWav('cheer_spongebob.wav', synth(1.05, (t, p) => {
+  const burst = Math.pow(Math.max(0, Math.sin(t * Math.PI * 18)), 1.5);
+  const pitch = 780 + Math.sin(t * Math.PI * 9) * 260 + p * 180;
+  return { freq: pitch, amp: 0.45 * burst * (1 - p * 0.25), wave: 'triangle' };
 }));
-writeWav('hurt_spongebob.wav', synth(0.24, (t, p) => ({ freq: 440 - p * 220 + Math.sin(t * 50) * 30, amp: 0.38 * (1 - p), wave: 'triangle' })));
+writeWav('hurt_spongebob.wav', synth(0.32, (t, p) => ({ freq: 520 - p * 280 + Math.sin(t * 60) * 45, amp: 0.42 * (1 - p * 0.8), wave: 'triangle' })));
 
-// Patrick (goofy low bouncy chuckle)
-writeWav('jump_patrick.wav', synth(0.18, (t, p) => ({ freq: 190 + p * 210 + Math.sin(t * 35) * 20, amp: 0.42 * (1 - p), wave: 'triangle' })));
-writeWav('cheer_patrick.wav', synth(0.46, (t, p) => {
-  const pulse = Math.max(0.2, Math.sin(t * Math.PI * 11));
-  return { freq: 175 + Math.sin(t * 16) * 45 + p * 55, amp: 0.42 * pulse * (1 - p * 0.4), wave: 'triangle' };
+// Patrick: deep 0.85s goofy low bass chuckle ("duhhh-huh-huh!")
+writeWav('jump_patrick.wav', synth(0.24, (t, p) => ({ freq: 145 + p * 185 + Math.sin(t * 28) * 18, amp: 0.5 * (1 - p * 0.8), wave: 'triangle' })));
+writeWav('cheer_patrick.wav', synth(0.85, (t, p) => {
+  const step = Math.floor(p * 4);
+  const notes = [140, 175, 155, 210];
+  const pulse = Math.max(0.25, Math.sin(t * Math.PI * 9));
+  return { freq: notes[Math.min(3, step)] + Math.sin(t * 18) * 16, amp: 0.48 * pulse * (1 - p * 0.3), wave: 'triangle' };
 }));
-writeWav('hurt_patrick.wav', synth(0.26, (_, p) => ({ freq: 170 - p * 95, amp: 0.45 * (1 - p), wave: 'saw' })));
+writeWav('hurt_patrick.wav', synth(0.34, (_, p) => ({ freq: 150 - p * 85, amp: 0.5 * (1 - p * 0.8), wave: 'saw' })));
 
-// Sandy (snappy bright western "Yee-haw!" slide)
-writeWav('jump_sandy.wav', synth(0.14, (_, p) => ({ freq: 440 + p * 480, amp: 0.32 * (1 - p), wave: 'triangle' })));
-writeWav('cheer_sandy.wav', synth(0.38, (_, p) => {
-  const freq = p < 0.45 ? 440 + p * 600 : 880 + (p - 0.45) * 520;
-  return { freq, amp: 0.34 * (1 - p * 0.45), wave: 'triangle' };
+// Sandy: bright 0.75s country "Yee-haw!" upward slide + whistle
+writeWav('jump_sandy.wav', synth(0.20, (_, p) => ({ freq: 480 + p * 640, amp: 0.4 * (1 - p * 0.8), wave: 'triangle' })));
+writeWav('cheer_sandy.wav', synth(0.75, (_, p) => {
+  const freq = p < 0.35 ? 440 + p * 900 : p < 0.6 ? 784 : 880 + (p - 0.6) * 1200;
+  return { freq, amp: 0.42 * (1 - p * 0.35), wave: 'triangle' };
 }));
-writeWav('hurt_sandy.wav', synth(0.22, (_, p) => ({ freq: 380 - p * 210, amp: 0.36 * (1 - p), wave: 'saw' })));
+writeWav('hurt_sandy.wav', synth(0.28, (_, p) => ({ freq: 420 - p * 240, amp: 0.42 * (1 - p * 0.8), wave: 'saw' })));
 
-// Squidward (nasal clarinet honk & trill)
-writeWav('jump_squidward.wav', synth(0.16, (_, p) => ({ freq: 290 + Math.sin(p * Math.PI) * 95, amp: 0.3 * (1 - p * 0.7), wave: 'saw' })));
-writeWav('cheer_squidward.wav', synth(0.42, (t, p) => ({ freq: [392, 349, 330, 392][Math.min(3, Math.floor(p * 4))] + Math.sin(t * 32) * 12, amp: 0.28 * (1 - p * 0.4), wave: 'saw' })));
-writeWav('hurt_squidward.wav', synth(0.25, (_, p) => ({ freq: 220 - p * 110, amp: 0.34 * (1 - p), wave: 'saw' })));
+// Squidward: grumpy 0.85s nasal clarinet honk ("meh-meh-mehh")
+writeWav('jump_squidward.wav', synth(0.22, (_, p) => ({ freq: 240 + Math.sin(p * Math.PI) * 85, amp: 0.38 * (1 - p * 0.7), wave: 'saw' })));
+writeWav('cheer_squidward.wav', synth(0.85, (t, p) => {
+  const notes = [330, 294, 262, 247];
+  const f = notes[Math.min(3, Math.floor(p * 4))] + Math.sin(t * 28) * 14;
+  return { freq: f, amp: 0.36 * (1 - p * 0.3), wave: 'saw' };
+}));
+writeWav('hurt_squidward.wav', synth(0.32, (_, p) => ({ freq: 195 - p * 95, amp: 0.4 * (1 - p * 0.8), wave: 'saw' })));
 
-// Mr. Krabs (claw-clack + cash-register "cha-ching!" bell)
-writeWav('jump_krabs.wav', synth(0.13, (_, p) => ({ freq: p < 0.35 ? 240 : 980, amp: 0.34 * (1 - p), wave: 'square' })));
-writeWav('cheer_krabs.wav', synth(0.36, (_, p) => ({ freq: p < 0.28 ? 1318 : 1975, amp: 0.32 * (1 - p * 0.4), wave: 'sine' })));
-writeWav('hurt_krabs.wav', synth(0.23, (_, p) => ({ freq: 310 - p * 180, amp: 0.36 * (1 - p), wave: 'square' })));
+// Mr. Krabs: snappy 0.72s claw-clacks + cash-register "cha-ching!" bell
+writeWav('jump_krabs.wav', synth(0.18, (_, p) => ({ freq: p < 0.3 ? 210 : 1175, amp: 0.4 * (1 - p * 0.8), wave: 'square' })));
+writeWav('cheer_krabs.wav', synth(0.72, (_, p) => {
+  const seq = [1046, 1318, 1568, 2093, 2637];
+  const f = seq[Math.min(4, Math.floor(p * 5))];
+  return { freq: f, amp: 0.38 * (1 - p * 0.35), wave: p > 0.4 ? 'sine' : 'square' };
+}));
+writeWav('hurt_krabs.wav', synth(0.28, (_, p) => ({ freq: 280 - p * 170, amp: 0.42 * (1 - p * 0.8), wave: 'square' })));
 
 // Upbeat tropical island BGM loop (8 seconds seamless)
 function generateBgm() {

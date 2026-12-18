@@ -1,9 +1,9 @@
-$ErrorActionPreference = 'Stop'
 $ProjectDir = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectDir
 
 Write-Host "Checking EAS login..." -ForegroundColor Cyan
-npx eas-cli whoami 2>$null
+$ErrorActionPreference = 'Continue'
+cmd /c "npx eas-cli whoami >nul 2>&1"
 if ($LASTEXITCODE -ne 0) {
   Write-Host "Please log in to your Expo account:" -ForegroundColor Yellow
   npx eas-cli login

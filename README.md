@@ -1,29 +1,84 @@
-# Reef Rascals
+# SpongeBob Run
 
-An original underwater side-scrolling platformer built with Expo SDK 58, React Native Skia, Reanimated, Gesture Handler, and Zustand.
+A personal, fan-made underwater side-scrolling platformer for Android, iOS and the web.
+Walk, jump and swim through three stages while staying ahead of whatever is chasing you.
+
+**Developed by Christian Cleofas**
+
+> This is an unofficial fan project for personal use. SpongeBob SquarePants and its
+> characters belong to Nickelodeon (Paramount). This project is not affiliated with or
+> endorsed by them, and it is not meant to be published or distributed.
+
+## How to play
+
+| Action | Touch | Keyboard (web) |
+| --- | --- | --- |
+| Walk | Slide the wheel on the left | Arrow keys or A / D |
+| Jump | JUMP button, or tap anywhere | Space, Up or W |
+| Jump higher / swim up | Hold the jump | Hold the key |
+| Bubble jump | Tap again in mid-air | Press again in mid-air |
+| Pause | PAUSE button | P |
+
+Each stage has three stars: collect all 3 shells, beat the target time, and take no hits.
 
 ## Features
-- **Fixed-timestep 60Hz engine** (`src/engine/`) with pure TypeScript physics, swept anti-tunneling collision, coyote time, jump buffering, variable jump height, and swimming mechanics.
-- **3 Seeded Stages:** Glow Meadows, Kelp Forest Rush, and Deep Rock Run culminating in a boss battle against **King Claw**.
-- **Full Original Cast:** 5 playable heroes (Kiko, Puffy, Shelby, Zippy, Gilda) with unique perks, 3 ocean friends (Marlo, Pip, Coralina), 4 enemy types, and Gloom Maw.
-- **Part-Based Skia Character Rig:** Squash and stretch, anticipation, follow-through, idle fidgets, swimming strokes, hurt/scared/win expressions, and a Reduce Motion accessibility toggle.
-- **Offline & Private:** Zero ads, zero analytics, zero accounts, and local save persistence via AsyncStorage.
 
-## Running Locally
+- **3 stages:** Jellyfish Fields, Kelp Forest Rush and Rock Bottom Run, which ends in a boss fight
+- **5 playable characters**, each with its own perk, unlocked in the shop
+- **Forgiving play:** a pit fall costs one heart, and checkpoints keep your progress
+- **Feedback:** pickup combos, on-screen callouts, stage stars and first-stage coaching
+- **Animated loading screen** and menu transitions, with a Reduce Motion setting
+- **Offline:** no ads, analytics or accounts; progress is saved on the device
+
+## Tech stack
+
+| Area | Tool |
+| --- | --- |
+| Framework | Expo SDK 58, React Native 0.88, React 19 |
+| Language | TypeScript (strict) |
+| Navigation | Expo Router |
+| Rendering | React Native Skia |
+| Animation | Reanimated 4 |
+| Touch input | React Native Gesture Handler |
+| State and saves | Zustand, AsyncStorage |
+| Audio and feedback | expo-audio, expo-haptics |
+| Tests and lint | Jest (jest-expo), ESLint |
+| Builds | EAS Build |
+
+## Project layout
+
+```
+src/
+  app/         screens (Expo Router)
+  engine/      game rules in pure TypeScript, fixed 60 Hz
+  render/      Skia drawing
+  input/       touch controls
+  content/     levels, characters, tuning numbers
+  components/  shared UI
+  store/       saved progress
+docs/          plans, rules for AI agents, prompts (start at docs/README.md)
+scripts/       checks, APK build, icon generator
+```
+
+## Run it
+
 ```bash
+npm install
 npx expo start
 ```
 
-## Running Checks
+## Check it
+
 ```bash
-npx tsc --noEmit
-npx expo lint
-npm test
-npx expo-doctor
+npm run verify     # typecheck, lint and tests
+npx expo-doctor    # dependency and config diagnosis
 ```
 
-## Building Android APK (EAS)
-```bash
-eas login
-eas build -p android --profile preview
+## Build the Android APK
+
+```powershell
+.\scripts\build-apk.ps1
 ```
+
+This signs in to Expo if needed and runs the `preview` profile in `eas.json`. The APK
+targets ARM phones, so it does not run on x86 emulators.

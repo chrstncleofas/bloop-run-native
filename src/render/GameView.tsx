@@ -135,6 +135,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
     right: false,
     jump: false,
     jumpJustPressed: false,
+    down: false,
   });
 
   const handleLeftChange = useCallback((pressed: boolean) => {
@@ -143,6 +144,10 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
   const handleRightChange = useCallback((pressed: boolean) => {
     inputRef.current.right = pressed;
+  }, []);
+
+  const handleDownChange = useCallback((pressed: boolean) => {
+    inputRef.current.down = pressed;
   }, []);
 
   const handleJumpChange = useCallback((pressed: boolean) => {
@@ -194,6 +199,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
     inputRef.current.right = false;
     inputRef.current.jump = false;
     inputRef.current.jumpJustPressed = false;
+    inputRef.current.down = false;
   }, []);
 
   // Optional keyboard controls on Web for browser testing
@@ -203,12 +209,14 @@ export default function GameView({ levelIndex }: GameViewProps) {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') handleLeftChange(true);
       if (e.code === 'ArrowRight' || e.code === 'KeyD') handleRightChange(true);
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleJumpChange(true);
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') handleDownChange(true);
       if (e.code === 'KeyP' && gameStateRef.current.mode === 'play') setPaused((p) => !p);
     };
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') handleLeftChange(false);
       if (e.code === 'ArrowRight' || e.code === 'KeyD') handleRightChange(false);
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleJumpChange(false);
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') handleDownChange(false);
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -216,7 +224,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [handleLeftChange, handleRightChange, handleJumpChange]);
+  }, [handleLeftChange, handleRightChange, handleJumpChange, handleDownChange]);
 
   // Pause on app background
   useEffect(() => {
@@ -377,6 +385,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
           onLeftChange={handleLeftChange}
           onRightChange={handleRightChange}
           onJumpChange={handleJumpChange}
+          onDownChange={handleDownChange}
         />
       )}
 

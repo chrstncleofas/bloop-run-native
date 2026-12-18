@@ -97,4 +97,10 @@ describe('water', () => {
     for (let i = 0; i < 30; i++) stepFixed(state, { ...still(), jump: true }, []);
     expect(state.player.y).toBeLessThan(START_Y - 2 * TILE_SIZE);
   });
+
+  it('dives to the floor much faster while down is held', () => {
+    const state = swimmer(0);
+    for (let i = 0; i < 70; i++) stepFixed(state, { ...still(), down: true }, []);
+    expect(state.player.onGround).toBe(true);
+  });
 });

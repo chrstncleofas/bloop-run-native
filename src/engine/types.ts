@@ -43,6 +43,8 @@ export interface GameInput {
   right: boolean;
   jump: boolean;
   jumpJustPressed: boolean;
+  /** Dive in water, drop faster in the air. */
+  down?: boolean;
 }
 
 export interface WaterZone {

@@ -13,9 +13,10 @@ Walk, jump and swim through three stages while staying ahead of whatever is chas
 
 | Action | Touch | Keyboard (web) |
 | --- | --- | --- |
-| Walk | Slide the wheel on the left | Arrow keys or A / D |
-| Jump | JUMP button, or tap anywhere | Space, Up or W |
+| Walk | Slide the wheel left or right | Left / Right arrows or A / D |
+| Jump | JUMP button, wheel up, or tap anywhere | Space, Up or W |
 | Jump higher / swim up | Hold the jump | Hold the key |
+| Dive / drop faster | Slide the wheel down | Down arrow or S |
 | Bubble jump | Tap again in mid-air | Press again in mid-air |
 | Pause | PAUSE button | P |
 

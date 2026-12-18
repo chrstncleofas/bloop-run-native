@@ -22,6 +22,7 @@ export function buildLevel(levelIndex: number): LevelData {
     jellies: [],
     eels: [],
     pearls: [],
+    shells: [],
     water: [],
     checkpoints: [],
     items: [],
@@ -298,6 +299,17 @@ export function buildLevel(levelIndex: number): LevelData {
       { x: (L - 34) * TILE_SIZE, y: GROUND_Y - 46, type: 'speed', got: false }
     );
     [L - 22, L - 21, L - 13, L - 12].forEach((c) => block(c, 9, 2));
+  }
+
+  // Place 3 hidden Glow Shells along elevated/scenic spots
+  const shellFractions = [0.24, 0.56, 0.84];
+  for (let i = 0; i < shellFractions.length; i++) {
+    const col = Math.min(L - 10, Math.max(14, Math.floor(L * shellFractions[i])));
+    lv.shells.push({
+      x: col * TILE_SIZE + 16,
+      y: GROUND_Y - 120 - (i % 2) * 28,
+      got: false,
+    });
   }
 
   return lv;

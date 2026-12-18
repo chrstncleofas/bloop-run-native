@@ -37,6 +37,8 @@ export function createGameState(
     hasCheckpoint: false,
     pearlsLevel: 0,
     pearlsTotal: 0,
+    shellsCollected: 0,
+    tookDamage: false,
     camX: 0,
     camTargetX: 0,
     shake: 0,
@@ -247,6 +249,19 @@ export function stepFixed(
         events.push({ type: '1up', x: p.x, y: p.y - 20 });
         addPopup(state, p.x - 10, p.y - 24, '1UP!', '#7dff7d');
       }
+    }
+  }
+
+  // Hidden Glow Shells
+  for (let i = 0; i < state.level.shells.length; i++) {
+    const sh = state.level.shells[i];
+    if (sh.got) continue;
+    if (Math.abs(p.x + p.w / 2 - sh.x) < 24 && Math.abs(p.y + p.h / 2 - sh.y) < 26) {
+      sh.got = true;
+      state.shellsCollected++;
+      events.push({ type: 'powerup', x: sh.x, y: sh.y });
+      spawner(sh.x, sh.y, 'spark', '#7dffe8', 12);
+      addPopup(state, sh.x - 24, sh.y - 20, 'GLOW SHELL!', '#7dffe8');
     }
   }
 

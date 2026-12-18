@@ -1,12 +1,18 @@
 import { getCharacterById, PLAYABLE_CHARACTERS } from '@/content/characters';
 
 export const SAVE_STORAGE_KEY = 'bloopRun.save.v1';
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 export interface GameSettings {
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   reduceMotion: boolean;
+}
+
+export interface LevelProgressStats {
+  shells: number;
+  timeMedal: boolean;
+  noDamageMedal: boolean;
 }
 
 export interface SaveData {
@@ -15,6 +21,7 @@ export interface SaveData {
   ownedIds: string[];
   selectedId: string;
   bestLevelCleared: number;
+  levelStats: Record<number, LevelProgressStats>;
   metIds: string[];
   settings: GameSettings;
 }
@@ -41,6 +48,7 @@ export function createDefaultSave(): SaveData {
     ownedIds: ['bloop'],
     selectedId: 'bloop',
     bestLevelCleared: 0,
+    levelStats: {},
     metIds: ['bloop', 'marlo', 'coralina'],
     settings: {
       soundEnabled: true,
@@ -111,12 +119,27 @@ export function parseAndMigrateSave(raw: string | null): SaveData {
         ? (obj.settings as Record<string, unknown>)
         : {};
 
+    const levelStats: Record<number, LevelProgressStats> = {};
+    if (obj.levelStats && typeof obj.levelStats === 'object' && !Array.isArray(obj.levelStats)) {
+      for (const [k, v] of Object.entries(obj.levelStats as Record<string, unknown>)) {
+        const idx = Number(k);
+        if (!Number.isInteger(idx) || idx < 0 || idx > 2 || !v || typeof v !== 'object') continue;
+        const st = v as Record<string, unknown>;
+        levelStats[idx] = {
+          shells: typeof st.shells === 'number' ? Math.max(0, Math.min(3, Math.floor(st.shells))) : 0,
+          timeMedal: Boolean(st.timeMedal),
+          noDamageMedal: Boolean(st.noDamageMedal),
+        };
+      }
+    }
+
     return {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       pearls,
       ownedIds,
       selectedId,
       bestLevelCleared,
+      levelStats,
       metIds: Array.from(metSet),
       settings: {
         soundEnabled:

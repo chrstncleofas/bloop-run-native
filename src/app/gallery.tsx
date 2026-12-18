@@ -11,6 +11,20 @@ import {
 } from '@/content/characters';
 import { useGameStore } from '@/store/useGameStore';
 
+const LOCKED_HINTS: Record<string, string> = {
+  puffy: "Unlock Puffy in Marlo's Shop after clearing Stage 1.",
+  shelby: "Unlock Shelby in Marlo's Shop after clearing Stage 2.",
+  zippy: "Unlock Zippy in Marlo's Shop after clearing Stage 2.",
+  gilda: "Unlock Gilda in Marlo's Shop after clearing Stage 3.",
+  pip: 'Reach any checkpoint flag in a stage to meet Pip.',
+  crab: 'Explore Glow Meadows to spot a Snapper Crab.',
+  urchin: 'Watch the seafloor in Glow Meadows for Spiky Urchins.',
+  jelly: 'Dive into Kelp Forest Rush to meet Drift Jelly.',
+  eel: 'Swim through Kelp Forest trenches to spot Darting Eels.',
+  king_claw: 'Reach the end of Deep Rock Run to face King Claw.',
+  gloom_maw: 'Wait for the shadow chase to begin in any stage.',
+};
+
 interface GalleryItem {
   id: string;
   name: string;
@@ -73,7 +87,9 @@ export default function GalleryScreen() {
               <Text style={styles.role}>{item.role.toUpperCase()}</Text>
               <Text style={styles.name}>{met ? item.name : '???'}</Text>
               <Text style={styles.desc}>
-                {met ? item.description : 'Encounter this character in Tidewick to unlock.'}
+                {met
+                  ? item.description
+                  : (LOCKED_HINTS[item.id] ?? 'Encounter this character in Tidewick to unlock.')}
               </Text>
             </View>
           );

@@ -9,6 +9,7 @@ import { useGameStore } from '@/store/useGameStore';
 export default function LevelsScreen() {
   const router = useRouter();
   const bestLevelCleared = useGameStore((s) => s.bestLevelCleared);
+  const levelStats = useGameStore((s) => s.levelStats);
   const pearls = useGameStore((s) => s.pearls);
 
   return (
@@ -23,6 +24,7 @@ export default function LevelsScreen() {
         {LEVELS.map((lv, idx) => {
           const unlocked = idx <= bestLevelCleared;
           const cleared = idx < bestLevelCleared;
+          const stats = levelStats[idx] ?? { shells: 0, timeMedal: false, noDamageMedal: false };
           return (
             <Pressable
               key={lv.id}
@@ -37,9 +39,12 @@ export default function LevelsScreen() {
                 {idx + 1}. {lv.name}
               </Text>
               <Text style={styles.cardSub}>{lv.subtitle}</Text>
-              <Text style={styles.cardMeta}>
-                {lv.length} tiles {lv.hasBoss ? '• Boss: King Claw' : ''}
-              </Text>
+              <View style={styles.metaRow}>
+                <Text style={styles.cardMeta}>Shells: {stats.shells}/3</Text>
+                <Text style={styles.cardMeta}>
+                  {stats.timeMedal ? 'Speed' : '--'} • {stats.noDamageMedal ? 'No-Hit' : '--'}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -77,7 +82,8 @@ const styles = StyleSheet.create({
   badge: { color: '#ffe033', fontSize: 11, fontWeight: '900' },
   cardTitle: { color: '#ffffff', fontWeight: '900', fontSize: 18 },
   cardSub: { color: '#cfefff', fontSize: 13 },
-  cardMeta: { color: '#9fc6e0', fontSize: 12, fontWeight: '700' },
+  metaRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
+  cardMeta: { color: '#ffe033', fontSize: 11, fontWeight: '800' },
   back: {
     alignSelf: 'flex-start',
     paddingHorizontal: 18,

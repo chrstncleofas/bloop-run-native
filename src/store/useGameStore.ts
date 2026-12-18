@@ -18,6 +18,12 @@ interface GameStoreState extends SaveData {
   hydrate: () => Promise<void>;
   addPearls: (amount: number) => void;
   markLevelCleared: (levelNumber: number) => void;
+  recordLevelResult: (
+    levelIndex: number,
+    shellsCollected: number,
+    clearSeconds: number,
+    tookDamage: boolean
+  ) => void;
   markMet: (ids: string[]) => void;
   buyOrSelectCharacter: (charId: string) => PurchaseResult;
   setSoundEnabled: (enabled: boolean) => void;
@@ -33,6 +39,7 @@ function persistSave(state: SaveData): void {
     ownedIds: state.ownedIds,
     selectedId: state.selectedId,
     bestLevelCleared: state.bestLevelCleared,
+    levelStats: state.levelStats,
     metIds: state.metIds,
     settings: state.settings,
   };
@@ -72,6 +79,31 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       const next: SaveData = { ...state, bestLevelCleared: nextBest };
       persistSave(next);
       return { bestLevelCleared: nextBest };
+    });
+  },
+
+  recordLevelResult: (levelIndex, shellsCollected, clearSeconds, tookDamage) => {
+    const timeLimits = [65, 95, 135];
+    const targetSec = timeLimits[levelIndex] ?? 90;
+    const earnedTime = clearSeconds <= targetSec;
+    const earnedNoDmg = !tookDamage;
+
+    set((state) => {
+      const nextBest = Math.max(state.bestLevelCleared, Math.min(3, levelIndex + 1));
+      const prev = state.levelStats[levelIndex] ?? {
+        shells: 0,
+        timeMedal: false,
+        noDamageMedal: false,
+      };
+      const updated = {
+        shells: Math.max(prev.shells, Math.min(3, shellsCollected)),
+        timeMedal: prev.timeMedal || earnedTime,
+        noDamageMedal: prev.noDamageMedal || earnedNoDmg,
+      };
+      const levelStats = { ...state.levelStats, [levelIndex]: updated };
+      const next: SaveData = { ...state, bestLevelCleared: nextBest, levelStats };
+      persistSave(next);
+      return { bestLevelCleared: nextBest, levelStats };
     });
   },
 

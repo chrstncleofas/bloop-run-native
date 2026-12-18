@@ -31,7 +31,7 @@ describe('Phase 6: Store purchase rules and corrupt save recovery', () => {
     expect(fromLegacyV1.ownedIds).toEqual(['bloop', 'puffy']);
     expect(fromLegacyV1.selectedId).toBe('puffy');
     expect(fromLegacyV1.bestLevelCleared).toBe(2);
-    expect(fromLegacyV1.schemaVersion).toBe(4);
+    expect(fromLegacyV1.schemaVersion).toBe(5);
 
     const fromLegacyV3 = parseAndMigrateSave(
       JSON.stringify({

@@ -57,6 +57,12 @@ export interface PearlEntity {
   ph: number;
 }
 
+export interface ShellEntity {
+  x: number;
+  y: number;
+  got: boolean;
+}
+
 export interface CrabEntity {
   x: number;
   y: number;
@@ -140,6 +146,7 @@ export interface LevelData {
   jellies: JellyEntity[];
   eels: EelEntity[];
   pearls: PearlEntity[];
+  shells: ShellEntity[];
   water: WaterZone[];
   checkpoints: CheckpointEntity[];
   items: ItemEntity[];
@@ -230,6 +237,8 @@ export interface GameState {
   hasCheckpoint: boolean;
   pearlsLevel: number;
   pearlsTotal: number;
+  shellsCollected: number;
+  tookDamage: boolean;
   camX: number;
   camTargetX: number;
   shake: number;

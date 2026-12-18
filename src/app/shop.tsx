@@ -34,49 +34,55 @@ export default function ShopScreen() {
         right={<Text style={styles.pearls}>Pearls: {pearls}</Text>}
       />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
-        {PLAYABLE_CHARACTERS.map((ch) => {
-          const owned = ownedIds.includes(ch.id);
-          const selected = selectedId === ch.id;
-          const locked = !owned && bestLevelCleared < ch.reqLevel;
+      <View style={styles.scrollArea}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>
+          {PLAYABLE_CHARACTERS.map((ch) => {
+            const owned = ownedIds.includes(ch.id);
+            const selected = selectedId === ch.id;
+            const locked = !owned && bestLevelCleared < ch.reqLevel;
 
-          let actionLabel = `${ch.cost} PEARLS`;
-          if (selected) actionLabel = 'SELECTED';
-          else if (owned) actionLabel = 'TAP TO USE';
-          else if (locked) actionLabel = `CLEAR STAGE ${ch.reqLevel}`;
+            let actionLabel = `${ch.cost} PEARLS`;
+            if (selected) actionLabel = 'SELECTED';
+            else if (owned) actionLabel = 'TAP TO USE';
+            else if (locked) actionLabel = `CLEAR STAGE ${ch.reqLevel}`;
 
-          return (
-            <Pressable
-              key={ch.id}
-              style={({ pressed }) => [
-                styles.card,
-                selected && styles.cardSelected,
-                locked && styles.cardLocked,
-                pressed && { transform: [{ scale: 0.97 }] },
-              ]}
-              onPress={() => handlePress(ch.id, ch.name, ch.reqLevel, ch.cost)}
-            >
-              <HeroAvatarBadge
-                id={ch.id}
-                feat={ch.feat}
-                body={ch.body}
-                dark={ch.dark}
-                accent={ch.accent}
-              />
-              <Text style={styles.name}>{ch.name}</Text>
-              <Text style={styles.perk}>{ch.perkLabel}</Text>
-              <View
-                style={[
-                  styles.statusPill,
-                  selected ? styles.pillSel : owned ? styles.pillOwned : styles.pillBuy,
+            return (
+              <Pressable
+                key={ch.id}
+                style={({ pressed }) => [
+                  styles.card,
+                  selected && styles.cardSelected,
+                  locked && styles.cardLocked,
+                  pressed && { transform: [{ scale: 0.97 }] },
                 ]}
+                onPress={() => handlePress(ch.id, ch.name, ch.reqLevel, ch.cost)}
               >
-                <Text style={styles.statusText}>{actionLabel}</Text>
-              </View>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+                <HeroAvatarBadge
+                  id={ch.id}
+                  feat={ch.feat}
+                  body={ch.body}
+                  dark={ch.dark}
+                  accent={ch.accent}
+                />
+                <Text style={styles.name}>{ch.name}</Text>
+                <Text style={styles.perk}>{ch.perkLabel}</Text>
+                {locked && <Text style={styles.priceHint}>{ch.cost} PEARLS</Text>}
+                <View
+                  style={[
+                    styles.statusPill,
+                    selected ? styles.pillSel : owned ? styles.pillOwned : styles.pillBuy,
+                  ]}
+                >
+                  <Text style={styles.statusText}>{actionLabel}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <View style={styles.scrollCue} pointerEvents="none">
+          <Text style={styles.scrollCueText}>{'>'}</Text>
+        </View>
+      </View>
 
       <View style={styles.msgBar}>
         <Text style={styles.msg}>{message}</Text>
@@ -107,9 +113,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.25)',
   },
   backText: { color: '#ffffff', fontWeight: '900' },
-  list: { gap: 14, alignItems: 'center', paddingVertical: 8 },
+  scrollArea: { flex: 1, justifyContent: 'center', position: 'relative' },
+  list: { gap: 10, alignItems: 'center', paddingVertical: 8, paddingRight: 36 },
   card: {
-    width: 164,
+    width: 146,
     height: 226,
     backgroundColor: 'rgba(4,22,44,0.68)',
     borderRadius: 18,
@@ -117,10 +124,24 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.24)',
     borderBottomWidth: 5,
     borderBottomColor: 'rgba(0,0,0,0.4)',
-    padding: 14,
+    padding: 12,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  priceHint: { color: '#ffd1ff', fontSize: 11, fontWeight: '800' },
+  scrollCue: {
+    position: 'absolute',
+    right: 0,
+    width: 28,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: 'rgba(4,22,44,0.8)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollCueText: { color: '#ffe033', fontSize: 18, fontWeight: '900' },
   cardSelected: { borderColor: '#ffe93b', backgroundColor: 'rgba(255,233,59,0.16)' },
   cardLocked: { opacity: 0.6 },
   name: { color: '#ffffff', fontSize: 18, fontWeight: '900' },

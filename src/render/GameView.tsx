@@ -29,6 +29,7 @@ import { safeBack } from '@/utils/navigation';
 interface HudSnapshot {
   hearts: number;
   pearls: number;
+  shells: number;
   mode: PlayMode;
   progress: number;
   bossActive: boolean;
@@ -81,7 +82,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
   const hapticsEnabled = useGameStore((s) => s.settings.hapticsEnabled);
   const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
   const addPearls = useGameStore((s) => s.addPearls);
-  const markLevelCleared = useGameStore((s) => s.markLevelCleared);
+  const recordLevelResult = useGameStore((s) => s.recordLevelResult);
   const markMet = useGameStore((s) => s.markMet);
   const selectedChar = getCharacterById(selectedId);
 
@@ -112,6 +113,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
   const [hud, setHud] = useState<HudSnapshot>({
     hearts: 3,
     pearls: 0,
+    shells: 0,
     mode: 'play',
     progress: 0,
     bossActive: false,
@@ -222,7 +224,8 @@ export default function GameView({ levelIndex }: GameViewProps) {
             markMet(state.level.boss?.active ? ['king_claw'] : ['gloom_maw']);
           } else if (events[i].type === 'win' && !savedClearRef.current) {
             savedClearRef.current = true;
-            markLevelCleared(levelIndex + 1);
+            const sec = Math.max(1, Math.round(state.lvTime / 60));
+            recordLevelResult(levelIndex, state.shellsCollected, sec, state.tookDamage);
           }
         }
 
@@ -248,6 +251,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
           if (
             prev.hearts === state.hearts &&
             prev.pearls === state.pearlsLevel &&
+            prev.shells === state.shellsCollected &&
             prev.mode === state.mode &&
             prev.progress === pct &&
             prev.bossActive === bActive &&
@@ -261,6 +265,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
           return {
             hearts: state.hearts,
             pearls: state.pearlsLevel,
+            shells: state.shellsCollected,
             mode: state.mode,
             progress: pct,
             bossActive: bActive,
@@ -285,7 +290,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
     soundEnabled,
     hapticsEnabled,
     addPearls,
-    markLevelCleared,
+    recordLevelResult,
     markMet,
     levelIndex,
   ]);
@@ -321,6 +326,10 @@ export default function GameView({ levelIndex }: GameViewProps) {
           <View style={styles.hudPill}>
             <Text style={styles.hudLabel}>PEARLS</Text>
             <Text style={styles.hudGold}>{hud.pearls}</Text>
+          </View>
+          <View style={styles.hudPill}>
+            <Text style={styles.hudLabel}>SHELLS</Text>
+            <Text style={styles.hudVal}>{hud.shells}/3</Text>
           </View>
         </View>
 
@@ -388,6 +397,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
                 setHud({
                   hearts: 3,
                   pearls: 0,
+                  shells: 0,
                   mode: 'play',
                   progress: 0,
                   bossActive: false,
@@ -412,13 +422,16 @@ export default function GameView({ levelIndex }: GameViewProps) {
       {hud.mode === 'clear' && (
         <View style={styles.modal}>
           <Text style={styles.modalTitle}>
-            {levelIndex >= 2 ? 'YOU SAVED TIDEWICK!' : 'STAGE CLEAR!'}
+            {levelIndex >= 2 ? 'LANTERN PEARL RECOVERED!' : 'STAGE CLEAR!'}
           </Text>
+          {levelIndex >= 2 && (
+            <Text style={styles.victorySub}>Tidewick shines bright once again!</Text>
+          )}
           <Text style={styles.modalSub}>
-            Progress: 100%   •   Pearls: {hud.pearls}   •   Time: {hud.clearSeconds}s
+            Pearls: {hud.pearls}   •   Glow Shells: {hud.shells}/3   •   Time: {hud.clearSeconds}s
           </Text>
           <View style={styles.modalRow}>
-            {levelIndex < 2 && (
+            {levelIndex < 2 ? (
               <Pressable
                 style={styles.modalBtn}
                 onPress={() =>
@@ -426,6 +439,13 @@ export default function GameView({ levelIndex }: GameViewProps) {
                 }
               >
                 <Text style={styles.modalBtnText}>NEXT STAGE</Text>
+              </Pressable>
+            ) : (
+              <Pressable
+                style={styles.modalBtn}
+                onPress={() => router.replace({ pathname: '/game', params: { level: '0' } })}
+              >
+                <Text style={styles.modalBtnText}>REPLAY FROM STAGE 1</Text>
               </Pressable>
             )}
             <Pressable style={styles.modalBtnAlt} onPress={() => safeBack(router)}>
@@ -471,6 +491,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
                 setHud({
                   hearts: 3,
                   pearls: 0,
+                  shells: 0,
                   mode: 'play',
                   progress: 0,
                   bossActive: false,
@@ -584,6 +605,7 @@ const styles = StyleSheet.create({
   modalTitle: { color: '#ffe033', fontSize: 36, fontWeight: '900' },
   modalSub: { color: '#cfefff', fontSize: 16, fontWeight: '800', textAlign: 'center' },
   modalReason: { color: '#ffd1d9', fontSize: 15, fontWeight: '700', textAlign: 'center', maxWidth: 460 },
+  victorySub: { color: '#7dffe8', fontSize: 17, fontWeight: '900', textAlign: 'center' },
   modalRow: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', justifyContent: 'center' },
   modalBtn: { minHeight: 48, backgroundColor: '#16a34a', paddingHorizontal: 22, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },
   modalBtnAlt: { minHeight: 48, backgroundColor: '#2563eb', paddingHorizontal: 22, paddingVertical: 12, borderRadius: 12, justifyContent: 'center' },

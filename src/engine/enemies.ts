@@ -41,6 +41,7 @@ export function hurtPlayer(
   }
 
   state.hearts--;
+  state.tookDamage = true;
   events.push({ type: 'hurt', x: p.x + p.w / 2, y: p.y + p.h / 2 });
   state.shake = 8;
   p.inv = INVULN_HURT;

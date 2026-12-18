@@ -35,6 +35,7 @@ function makeFlatTestLevel(length = 40, waterZones: { c0: number; c1: number }[]
     jellies: [],
     eels: [],
     pearls: [],
+    shells: [],
     water: waterZones,
     checkpoints: [],
     items: [],

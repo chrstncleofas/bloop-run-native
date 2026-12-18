@@ -284,6 +284,24 @@ function drawFrame(
     canvas.drawCircle(px - 3, py - 3.5, 2.4, fill);
   }
 
+  // Hidden Glow Shells
+  for (let i = 0; i < state.level.shells.length; i++) {
+    const sh = state.level.shells[i];
+    if (sh.got) continue;
+    const sx = sh.x - cx;
+    if (sx < -24 || sx > VIEW_WIDTH + 24) continue;
+    const sy = sh.y + Math.sin(tick * 0.09 + i) * 3.5;
+    fill.setColor(Skia.Color('rgba(125,255,232,0.28)'));
+    canvas.drawCircle(sx, sy, 16, fill);
+    fill.setColor(Skia.Color('#7dffe8'));
+    canvas.drawOval(Skia.XYWHRect(sx - 10, sy - 7, 20, 14), fill);
+    stroke.setColor(Skia.Color('#0f766e'));
+    stroke.setStrokeWidth(1.5);
+    canvas.drawOval(Skia.XYWHRect(sx - 10, sy - 7, 20, 14), stroke);
+    fill.setColor(Skia.Color('#ffd24a'));
+    canvas.drawCircle(sx, sy, 3.5, fill);
+  }
+
   // Power-up items
   for (let i = 0; i < state.level.items.length; i++) {
     const it = state.level.items[i];

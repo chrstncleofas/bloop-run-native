@@ -95,6 +95,7 @@ function Bubble({
 
 export function OceanBackdrop() {
   const reduceMotion = useGameStore((s) => s.settings.reduceMotion);
+  const bestLevelCleared = useGameStore((s) => s.bestLevelCleared);
   const jellyBob = useSharedValue(0);
 
   useEffect(() => {
@@ -138,8 +139,12 @@ export function OceanBackdrop() {
       <View style={styles.hillLeft} />
       <View style={styles.hillRight} />
 
-      {/* Tidewick seafloor town */}
-      <Image source={{ uri: TIDEWICK_SVG }} style={styles.tidewick} contentFit="cover" />
+      {/* Tidewick seafloor town regains vibrancy per cleared stage */}
+      <Image
+        source={{ uri: TIDEWICK_SVG }}
+        style={[styles.tidewick, { opacity: 0.48 + bestLevelCleared * 0.16 }]}
+        contentFit="cover"
+      />
 
       <View style={styles.sandFloor} />
 

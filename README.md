@@ -9,6 +9,18 @@ Walk, jump and swim through three stages while staying ahead of whatever is chas
 > characters belong to Nickelodeon (Paramount). This project is not affiliated with or
 > endorsed by them, and it is not meant to be published or distributed.
 
+## Screenshots
+
+![Gameplay in Stage 1](docs/screenshots/gameplay.gif)
+
+| Main menu | Stage select |
+| --- | --- |
+| ![Main menu](docs/screenshots/menu.png) | ![Stage select](docs/screenshots/levels.png) |
+| **Shop** | **In game** |
+| ![Character shop](docs/screenshots/shop.png) | ![Stage 1 gameplay](docs/screenshots/gameplay.png) |
+
+Captured from the web build at a phone-sized landscape window.
+
 ## How to play
 
 | Action | Touch | Keyboard (web) |

@@ -24,6 +24,7 @@ import { createGameState, respawnAtCheckpoint, stepGame } from '@/engine/step';
 import type { DeathReason, GameInput, PlayMode } from '@/engine/types';
 import { TouchControls } from '@/input/TouchControls';
 import { renderGamePicture } from '@/render/gameRenderer';
+import { viewWidthFor } from '@/render/viewport';
 import { LEVEL_THEMES } from '@/render/levelTheme';
 import { useGameStore } from '@/store/useGameStore';
 import { safeBack } from '@/utils/navigation';
@@ -173,8 +174,9 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
   const pictureSV = useSharedValue(emptyPicture);
 
-  const scale = Math.min(width / VIEW_WIDTH, height / VIEW_HEIGHT);
-  const offsetX = (width - VIEW_WIDTH * scale) / 2;
+  const viewWidth = viewWidthFor(width, height);
+  const scale = Math.min(width / viewWidth, height / VIEW_HEIGHT);
+  const offsetX = (width - viewWidth * scale) / 2;
   const offsetY = (height - VIEW_HEIGHT * scale) / 2;
   const transform = useMemo(
     () => [{ translateX: offsetX }, { translateY: offsetY }, { scale }],
@@ -319,7 +321,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
         });
       }
 
-      pictureSV.value = renderGamePicture(state, selectedChar.id, reduceMotion);
+      pictureSV.value = renderGamePicture(state, selectedChar.id, reduceMotion, viewWidth);
     };
 
     rafId = requestAnimationFrame(frame);
@@ -334,6 +336,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
     recordLevelResult,
     markMet,
     levelIndex,
+    viewWidth,
   ]);
 
   return (

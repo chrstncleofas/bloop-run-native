@@ -6,6 +6,7 @@ import { getCharacterById } from '@/content/characters';
 import { GROUND_ROW, GROUND_Y, ROWS, TILE_SIZE, VIEW_HEIGHT, VIEW_WIDTH } from '@/content/tuning';
 import type { GameState } from '@/engine/types';
 import { getSkiaPalette } from '@/render/skiaPalette';
+import { viewLeft } from '@/render/viewport';
 
 function hashTile(a: number, b: number): number {
   return ((a * 73856093) ^ (b * 19349663)) >>> 0;
@@ -22,11 +23,12 @@ const AMBIENT_BUBBLES = Array.from({ length: 24 }, (_, i) => ({
 export function renderGamePicture(
   state: GameState,
   characterId: string,
-  reduceMotion: boolean
+  reduceMotion: boolean,
+  viewWidth: number
 ): SkPicture {
   const recorder = Skia.PictureRecorder();
-  const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT));
-  drawFrame(canvas, state, characterId, reduceMotion);
+  const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, viewWidth, VIEW_HEIGHT));
+  drawFrame(canvas, state, characterId, reduceMotion, viewWidth);
   return recorder.finishRecordingAsPicture();
 }
 
@@ -34,14 +36,15 @@ function drawFrame(
   canvas: SkCanvas,
   state: GameState,
   characterId: string,
-  reduceMotion: boolean
+  reduceMotion: boolean,
+  viewWidth: number
 ): void {
   const { fill, stroke, oceanPaint, builder } = getSkiaPalette();
-  const cx = Math.round(state.camX);
+  const cx = viewLeft(state.camX, state.level.length * TILE_SIZE, viewWidth);
   const tick = state.tick;
 
   canvas.save();
-  canvas.clipRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), 1, true);
+  canvas.clipRect(Skia.XYWHRect(0, 0, viewWidth, VIEW_HEIGHT), 1, true);
   if (!reduceMotion && state.shake > 0.5) {
     const sx = (Math.random() - 0.5) * state.shake;
     const sy = (Math.random() - 0.5) * state.shake;
@@ -50,23 +53,23 @@ function drawFrame(
 
   // Per-world ocean backdrop
   if (state.levelIndex === 0) {
-    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), oceanPaint);
+    canvas.drawRect(Skia.XYWHRect(0, 0, viewWidth, VIEW_HEIGHT), oceanPaint);
   } else if (state.levelIndex === 1) {
     fill.setColor(Skia.Color('#0c5e66'));
-    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), fill);
+    canvas.drawRect(Skia.XYWHRect(0, 0, viewWidth, VIEW_HEIGHT), fill);
     fill.setColor(Skia.Color('rgba(27,163,156,0.45)'));
-    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT * 0.55), fill);
+    canvas.drawRect(Skia.XYWHRect(0, 0, viewWidth, VIEW_HEIGHT * 0.55), fill);
   } else {
     fill.setColor(Skia.Color('#09112b'));
-    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT), fill);
+    canvas.drawRect(Skia.XYWHRect(0, 0, viewWidth, VIEW_HEIGHT), fill);
     fill.setColor(Skia.Color('rgba(32,58,118,0.45)'));
-    canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT * 0.55), fill);
+    canvas.drawRect(Skia.XYWHRect(0, 0, viewWidth, VIEW_HEIGHT * 0.55), fill);
   }
 
   // Underwater light rays
   fill.setColor(Skia.Color('rgba(255,255,255,0.06)'));
   for (let i = 0; i < 5; i++) {
-    const rx = (((i * 230 - cx * 0.15 + tick * 0.15) % (VIEW_WIDTH + 300)) + (VIEW_WIDTH + 300)) % (VIEW_WIDTH + 300) - 150;
+    const rx = (((i * 230 - cx * 0.15 + tick * 0.15) % (viewWidth + 300)) + (viewWidth + 300)) % (viewWidth + 300) - 150;
     builder.reset();
     builder.moveTo(rx, 0);
     builder.lineTo(rx + 60, 0);
@@ -79,7 +82,7 @@ function drawFrame(
   // Soft underwater clouds
   fill.setColor(Skia.Color('rgba(255,255,255,0.2)'));
   for (let i = 0; i < 5; i++) {
-    const clx = (((i * 210 - cx * 0.12) % (VIEW_WIDTH + 160)) + (VIEW_WIDTH + 160)) % (VIEW_WIDTH + 160) - 80;
+    const clx = (((i * 210 - cx * 0.12) % (viewWidth + 160)) + (viewWidth + 160)) % (viewWidth + 160) - 80;
     const cly = 42 + (i % 3) * 30;
     canvas.drawCircle(clx - 14, cly + 4, 10, fill);
     canvas.drawCircle(clx, cly - 2, 14, fill);
@@ -90,11 +93,11 @@ function drawFrame(
   fill.setColor(Skia.Color('#094570'));
   builder.reset();
   builder.moveTo(0, VIEW_HEIGHT);
-  for (let x = 0; x <= VIEW_WIDTH; x += 40) {
+  for (let x = 0; x <= viewWidth; x += 40) {
     const hy = 296 + Math.sin((x + cx * 0.35) * 0.014) * 26;
     builder.lineTo(x, hy);
   }
-  builder.lineTo(VIEW_WIDTH, VIEW_HEIGHT);
+  builder.lineTo(viewWidth, VIEW_HEIGHT);
   builder.close();
   canvas.drawPath(builder.build(), fill);
 
@@ -103,14 +106,14 @@ function drawFrame(
   stroke.setStrokeWidth(1);
   for (let i = 0; i < AMBIENT_BUBBLES.length; i++) {
     const b = AMBIENT_BUBBLES[i];
-    const bx = (((b.x - cx * b.f) % VIEW_WIDTH) + VIEW_WIDTH) % VIEW_WIDTH;
+    const bx = (((b.x - cx * b.f) % viewWidth) + viewWidth) % viewWidth;
     const by = (((b.y - tick * b.s) % VIEW_HEIGHT) + VIEW_HEIGHT) % VIEW_HEIGHT;
     canvas.drawCircle(bx, by, b.r, stroke);
   }
 
   // Visible tiles only
   const c0 = Math.max(0, Math.floor(cx / TILE_SIZE));
-  const c1 = Math.min(state.level.length - 1, Math.floor((cx + VIEW_WIDTH) / TILE_SIZE) + 1);
+  const c1 = Math.min(state.level.length - 1, Math.floor((cx + viewWidth) / TILE_SIZE) + 1);
   const grid = state.level.grid;
 
   for (let r = 0; r < ROWS; r++) {
@@ -182,7 +185,7 @@ function drawFrame(
     const z = state.level.water[i];
     const x = z.c0 * TILE_SIZE - cx;
     const w = (z.c1 - z.c0) * TILE_SIZE;
-    if (x > VIEW_WIDTH || x + w < 0) continue;
+    if (x > viewWidth || x + w < 0) continue;
     fill.setColor(Skia.Color('rgba(24,155,245,0.32)'));
     canvas.drawRect(Skia.XYWHRect(x, 16, w, GROUND_Y - 16), fill);
     stroke.setColor(Skia.Color('rgba(140,235,255,0.65)'));
@@ -202,7 +205,7 @@ function drawFrame(
 
   // SpongeBob's Pineapple House near spawn
   const houseX = 2.2 * TILE_SIZE - cx;
-  if (houseX > -120 && houseX < VIEW_WIDTH + 40) {
+  if (houseX > -120 && houseX < viewWidth + 40) {
     fill.setColor(Skia.Color('#2e9e49'));
     for (const dx of [-18, 0, 18]) {
       builder.reset();
@@ -230,7 +233,7 @@ function drawFrame(
   for (let i = 0; i < state.level.checkpoints.length; i++) {
     const cp = state.level.checkpoints[i];
     const x = cp.x - cx;
-    if (x < -40 || x > VIEW_WIDTH + 40) continue;
+    if (x < -40 || x > viewWidth + 40) continue;
     fill.setColor(Skia.Color('#c9d6e3'));
     canvas.drawRect(Skia.XYWHRect(x - 2, cp.y - 72, 4, 72), fill);
     fill.setColor(Skia.Color(cp.on ? '#4cd964' : '#ff5a3c'));
@@ -247,13 +250,13 @@ function drawFrame(
 
   // Mrs. Puff at start and goal
   const startCoralX = 3 * TILE_SIZE - cx;
-  if (startCoralX > -40 && startCoralX < VIEW_WIDTH + 40) {
+  if (startCoralX > -40 && startCoralX < viewWidth + 40) {
     drawFriendNPC(canvas, fill, stroke, 'mrs_puff', startCoralX, GROUND_Y, tick, false);
   }
 
   // Goal: Golden Krabby Patty Shrine
   const gx = state.level.goalX - cx;
-  if (gx > -80 && gx < VIEW_WIDTH + 80) {
+  if (gx > -80 && gx < viewWidth + 80) {
     fill.setColor(Skia.Color('#5a687a'));
     canvas.drawRect(Skia.XYWHRect(gx - 4, GROUND_Y - 22, 52, 22), fill);
     fill.setColor(Skia.Color('#8294a8'));
@@ -276,7 +279,7 @@ function drawFrame(
     const pearl = state.level.pearls[i];
     if (pearl.got) continue;
     const px = pearl.x - cx;
-    if (px < -20 || px > VIEW_WIDTH + 20) continue;
+    if (px < -20 || px > viewWidth + 20) continue;
     const bob = Math.sin(tick * 0.08 + pearl.ph) * 3;
     const py = pearl.y + bob;
     fill.setColor(Skia.Color('rgba(255,224,100,0.22)'));
@@ -296,7 +299,7 @@ function drawFrame(
     const sh = state.level.shells[i];
     if (sh.got) continue;
     const sx = sh.x - cx;
-    if (sx < -24 || sx > VIEW_WIDTH + 24) continue;
+    if (sx < -24 || sx > viewWidth + 24) continue;
     const sy = sh.y + Math.sin(tick * 0.09 + i) * 3.5;
     fill.setColor(Skia.Color('rgba(125,255,232,0.28)'));
     canvas.drawCircle(sx, sy, 16, fill);
@@ -314,7 +317,7 @@ function drawFrame(
     const it = state.level.items[i];
     if (it.got) continue;
     const ix = it.x - cx;
-    if (ix < -40 || ix > VIEW_WIDTH + 40) continue;
+    if (ix < -40 || ix > viewWidth + 40) continue;
     const iy = it.y + Math.sin(tick * 0.08 + it.x) * 3;
     fill.setColor(Skia.Color('rgba(255,255,255,0.18)'));
     canvas.drawCircle(ix, iy, 19, fill);
@@ -345,7 +348,7 @@ function drawFrame(
     const c = state.level.crabs[i];
     if (c.deadSteps >= 40) continue;
     const x = c.x - cx;
-    if (x < -60 || x > VIEW_WIDTH + 60) continue;
+    if (x < -60 || x > viewWidth + 60) continue;
     canvas.save();
     canvas.translate(x, c.y);
     if (c.deadSteps > 0) {
@@ -370,7 +373,7 @@ function drawFrame(
   for (let i = 0; i < state.level.urchins.length; i++) {
     const u = state.level.urchins[i];
     const ux = u.x - cx + 12;
-    if (ux < -30 || ux > VIEW_WIDTH + 30) continue;
+    if (ux < -30 || ux > viewWidth + 30) continue;
     const uy = u.y + 12;
     stroke.setColor(Skia.Color('#4a1d7a'));
     stroke.setStrokeWidth(2.5);
@@ -389,7 +392,7 @@ function drawFrame(
   for (let i = 0; i < state.level.jellies.length; i++) {
     const j = state.level.jellies[i];
     const jx = j.x - cx + 13;
-    if (jx < -30 || jx > VIEW_WIDTH + 30) continue;
+    if (jx < -30 || jx > viewWidth + 30) continue;
     stroke.setColor(Skia.Color('rgba(255,150,210,0.9)'));
     stroke.setStrokeWidth(2.2);
     for (let k = -2; k <= 2; k++) {
@@ -404,7 +407,7 @@ function drawFrame(
 
   // Boss: King Claw
   const b = state.level.boss;
-  if (b && !b.dead && (b.active || b.x - cx < VIEW_WIDTH + 80)) {
+  if (b && !b.dead && (b.active || b.x - cx < viewWidth + 80)) {
     const bx = b.x - cx;
     const flash = b.hurtT > 0 && ((b.hurtT >> 2) & 1) === 0;
     const rage = b.hp === 1;
@@ -449,7 +452,7 @@ function drawFrame(
   for (let i = 0; i < state.level.eels.length; i++) {
     const e = state.level.eels[i];
     const ex = e.x - cx;
-    if (ex < -50 || ex > VIEW_WIDTH + 50) continue;
+    if (ex < -50 || ex > viewWidth + 50) continue;
     const warnFlash = e.state === 'warn' && ((tick >> 2) & 1) === 0;
     fill.setColor(Skia.Color(warnFlash ? '#ffe033' : '#48b89f'));
     canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(ex, e.y, e.w, e.h), 8, 8), fill);
@@ -463,7 +466,7 @@ function drawFrame(
   for (let i = 0; i < state.burstBubbles.length; i++) {
     const bb = state.burstBubbles[i];
     const bx = bb.x - cx;
-    if (bx < -30 || bx > VIEW_WIDTH + 30) continue;
+    if (bx < -30 || bx > viewWidth + 30) continue;
     const pulse = bb.r + Math.sin(tick * 0.25) * 1.5;
     fill.setColor(Skia.Color('rgba(150,240,255,0.38)'));
     canvas.drawCircle(bx, bb.y, pulse, fill);
@@ -558,8 +561,8 @@ function drawFrame(
       const redAlpha = (0.12 + ratio * 0.35 * (0.7 + 0.3 * Math.sin(tick * 0.25))).toFixed(2);
       fill.setColor(Skia.Color(`rgba(12,4,28,${darkAlpha})`));
       canvas.drawRect(Skia.XYWHRect(0, 0, 72, VIEW_HEIGHT), fill);
-      canvas.drawRect(Skia.XYWHRect(0, 0, VIEW_WIDTH, 18), fill);
-      canvas.drawRect(Skia.XYWHRect(0, VIEW_HEIGHT - 18, VIEW_WIDTH, 18), fill);
+      canvas.drawRect(Skia.XYWHRect(0, 0, viewWidth, 18), fill);
+      canvas.drawRect(Skia.XYWHRect(0, VIEW_HEIGHT - 18, viewWidth, 18), fill);
       fill.setColor(Skia.Color(`rgba(220,20,60,${redAlpha})`));
       canvas.drawRect(Skia.XYWHRect(0, 0, 32, VIEW_HEIGHT), fill);
     }
@@ -569,7 +572,7 @@ function drawFrame(
   for (let i = 0; i < state.parts.length; i++) {
     const q = state.parts[i];
     const qx = q.x - cx;
-    if (qx < -20 || qx > VIEW_WIDTH + 20) continue;
+    if (qx < -20 || qx > viewWidth + 20) continue;
     if (q.kind === 'bubble') {
       stroke.setColor(Skia.Color('#ffffff'));
       stroke.setStrokeWidth(1.2);

@@ -136,10 +136,12 @@ export function buildLevel(levelIndex: number): LevelData {
     let c = x + ri(2, 3);
     let row = 10;
     for (let i = 0; i < k; i++) {
+      // Wide stones with short gaps: the hero cannot stop, so there must be room to land.
       block(c, row, 2);
       block(c + 1, row, 2);
-      addPearl(c * TILE_SIZE + 32, row * TILE_SIZE - 22);
-      c += 2 + ri(2, 3);
+      block(c + 2, row, 2);
+      addPearl(c * TILE_SIZE + 48, row * TILE_SIZE - 22);
+      c += 3 + ri(1, 2);
       row = row === 10 ? 9 : 10;
     }
     return c - 1;
@@ -183,7 +185,8 @@ export function buildLevel(levelIndex: number): LevelData {
     let c = x + 3;
     let up = rnd() < 0.5;
     while (c < x + w - 3) {
-      const h = ri(3, 6);
+      // Low enough to swim over. Nothing hangs from the top: it trapped players who tapped fast.
+      const h = ri(2, 3);
       const n = ri(4, 5);
       if (up) {
         for (let k = 0; k < 2; k++) {
@@ -193,11 +196,6 @@ export function buildLevel(levelIndex: number): LevelData {
         }
         addPearl(c * TILE_SIZE + 32, (GROUND_ROW - h - 1) * TILE_SIZE + 8);
       } else {
-        for (let k = 0; k < 2; k++) {
-          for (let r = 0; r < h; r++) {
-            block(c + k, r, 3);
-          }
-        }
         addPearl(c * TILE_SIZE + 32, (h + 1) * TILE_SIZE + 8);
       }
       for (let i = 2; i < n; i++) {

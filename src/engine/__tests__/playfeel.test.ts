@@ -1,4 +1,4 @@
-import { RESPAWN_PAUSE_STEPS, TILE_SIZE } from '@/content/tuning';
+import { RESPAWN_PAUSE_STEPS, SWIM_CEILING_Y, TILE_SIZE } from '@/content/tuning';
 import { buildLevel } from '@/engine/levelGen';
 import { createGameState, stepFixed, stepGame } from '@/engine/step';
 import type { GameInput } from '@/engine/types';
@@ -179,5 +179,30 @@ describe('every stage can be finished with jump alone', () => {
 
   it.each([0, 1, 2])('stage %i', (index) => {
     expect(solve(index)).toEqual({ cleared: true, reached: 100 });
+  });
+});
+
+describe('mashing or holding JUMP through water', () => {
+  const zones = [0, 1, 2].flatMap((level) => buildLevel(level).water.map((_, zone) => [level, zone]));
+
+  it.each(zones)('stage %i, water %i never traps the hero', (index, zone) => {
+    for (const every of [6, 12, 24, 0]) {
+      const state = createGameState(buildLevel(index), index, 'none');
+      const { c0, c1 } = state.level.water[zone];
+      state.chaser.v = 0;
+      state.started = true;
+      state.player.x = (c0 + 1) * TILE_SIZE;
+      state.player.y = 300;
+      let highest = state.player.y;
+      for (let i = 0; i < 900 && state.player.x < (c1 - 1) * TILE_SIZE; i++) {
+        state.player.inv = 2;
+        // every = 0 holds the button down the whole way
+        const jumpJustPressed = every > 0 && i % every === 0;
+        stepFixed(state, { left: false, right: false, jump: every === 0 || jumpJustPressed, jumpJustPressed }, []);
+        highest = Math.min(highest, state.player.y);
+      }
+      expect(state.player.x).toBeGreaterThanOrEqual((c1 - 1) * TILE_SIZE);
+      expect(highest).toBeGreaterThan(SWIM_CEILING_Y - 8);
+    }
   });
 });

@@ -27,6 +27,10 @@ describe('tutorialHint', () => {
     expect(tutorialHint(0, 900)).toBeNull();
   });
 
+  it('explains swimming while in water', () => {
+    expect(tutorialHint(0, 900, true)).toContain('SINK');
+  });
+
   it('only coaches the first stage', () => {
     expect(tutorialHint(1, 0)).toBeNull();
   });

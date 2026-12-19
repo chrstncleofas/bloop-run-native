@@ -275,7 +275,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
         } else if (state.level.boss && state.level.boss.intro > 0) {
           banner = 'ROBO-PLANKTON! STOMP HIS CROWN 3 TIMES!';
         } else {
-          banner = tutorialHint(levelIndex, state.player.x - state.level.spawn.x);
+          banner = tutorialHint(levelIndex, state.player.x - state.level.spawn.x, state.player.inWater);
         }
 
         const pop = state.pops[state.pops.length - 1];

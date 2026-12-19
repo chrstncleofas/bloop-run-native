@@ -33,6 +33,8 @@ export const SWIM_ACCEL = 0.22;
 export const SWIM_FRICTION = 0.95;
 export const SWIM_STROKE_VELOCITY = -5;
 export const SWIM_HOLD_ACCEL = 0.5;
+/** Highest the hero can swim, so mashing JUMP never pins them to the top of the screen. */
+export const SWIM_CEILING_Y = 112;
 export const SWIM_HOLD_MAX_UP = -3.0;
 
 export const GLIDE_MAX_FALL = 1.5;

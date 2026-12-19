@@ -19,6 +19,7 @@ import {
   SPEED_BOLT_ACCEL_MULT,
   SPEED_BOLT_MULT,
   SWIM_ACCEL,
+  SWIM_CEILING_Y,
   SWIM_FRICTION,
   SWIM_GRAVITY,
   SWIM_HOLD_ACCEL,
@@ -145,6 +146,8 @@ export function stepPlayer(
     }
     p.vy += SWIM_GRAVITY;
     if (p.vy > SWIM_MAX_FALL) p.vy = SWIM_MAX_FALL;
+    // Only stops the climb: someone diving in from higher up still falls normally.
+    if (p.y <= SWIM_CEILING_Y && p.vy < 0) p.vy = 0;
   } else {
     if (p.jumpBuf > 0 && p.coyote > 0) {
       p.vy = perk === 'jump' ? JUMP_VELOCITY * PERK_JUMP_MULT : JUMP_VELOCITY;

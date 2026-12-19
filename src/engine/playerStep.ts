@@ -19,8 +19,6 @@ import {
   SPEED_BOLT_ACCEL_MULT,
   SPEED_BOLT_MULT,
   SWIM_ACCEL,
-  SWIM_DIVE_ACCEL,
-  SWIM_DIVE_MAX_FALL,
   SWIM_FRICTION,
   SWIM_GRAVITY,
   SWIM_HOLD_ACCEL,
@@ -145,10 +143,8 @@ export function stepPlayer(
         spawnParticle(p.x + p.w / 2, p.y + 4, 'bubble', '#ffffff', 1);
       }
     }
-    const diving = input.down && !input.jump;
-    p.vy += diving ? SWIM_GRAVITY + SWIM_DIVE_ACCEL : SWIM_GRAVITY;
-    const sinkLimit = diving ? SWIM_DIVE_MAX_FALL : SWIM_MAX_FALL;
-    if (p.vy > sinkLimit) p.vy = sinkLimit;
+    p.vy += SWIM_GRAVITY;
+    if (p.vy > SWIM_MAX_FALL) p.vy = SWIM_MAX_FALL;
   } else {
     if (p.jumpBuf > 0 && p.coyote > 0) {
       p.vy = perk === 'jump' ? JUMP_VELOCITY * PERK_JUMP_MULT : JUMP_VELOCITY;
@@ -173,8 +169,7 @@ export function stepPlayer(
     if (!input.jump && p.vy < JUMP_CUT_VELOCITY && p.jumping) {
       p.vy = JUMP_CUT_VELOCITY;
     }
-    // Holding down on the way down drops twice as fast.
-    p.vy += input.down && !input.jump && p.vy > 0 ? GRAVITY * 2 : GRAVITY;
+    p.vy += GRAVITY;
     if (p.vy > MAX_FALL) p.vy = MAX_FALL;
     if (p.onGround) {
       p.glideT = GLIDE_MAX_STEPS;

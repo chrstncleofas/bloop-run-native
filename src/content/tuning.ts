@@ -17,7 +17,7 @@ export const MAX_FALL = 11;
 export const JUMP_VELOCITY = -11;
 export const JUMP_CUT_VELOCITY = -8;
 
-export const RUN_MAX = 3.5;
+export const RUN_MAX = 3.2; // the hero walks on its own, so a little slower to leave time to react
 export const ACCEL_GROUND = 0.5;
 export const ACCEL_AIR = 0.34;
 export const FRICTION_GROUND = 0.78;
@@ -34,8 +34,6 @@ export const SWIM_FRICTION = 0.95;
 export const SWIM_STROKE_VELOCITY = -5;
 export const SWIM_HOLD_ACCEL = 0.5;
 export const SWIM_HOLD_MAX_UP = -3.0;
-export const SWIM_DIVE_ACCEL = 0.5;
-export const SWIM_DIVE_MAX_FALL = 6;
 
 export const GLIDE_MAX_FALL = 1.5;
 export const GLIDE_MAX_STEPS = 60;
@@ -52,4 +50,6 @@ export const INVULN_HURT = 150;
 export const COMBO_WINDOW_STEPS = 90; // pickups closer together than this chain
 export const STUN_HURT = 14;
 export const PIT_CHASER_GAP = 320; // head start over the chaser after a pit rescue
+/** Standing still after a respawn, to see what comes next. */
+export const RESPAWN_PAUSE_STEPS = 60;
 export const TIME_TARGET_SECONDS = [65, 95, 135]; // per stage, for the speed star

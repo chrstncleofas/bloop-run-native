@@ -7,6 +7,7 @@ import {
   INVULN_HURT,
   MAX_FRAME_DT_MS,
   PIT_CHASER_GAP,
+  RESPAWN_PAUSE_STEPS,
   SPEED_BOLT_DURATION,
   TILE_SIZE,
   VIEW_WIDTH,
@@ -33,6 +34,9 @@ export function createGameState(
     safeSpot: { x: level.spawn.x, y: level.spawn.y },
     combo: 0,
     lastPearlTick: 0,
+    started: false,
+    holdSteps: 0,
+    walkDir: 1,
     mode: 'play',
     modeSteps: 0,
     tick: 0,
@@ -77,6 +81,8 @@ export function respawnAtCheckpoint(state: GameState): void {
 
   state.player = createPlayer(state.checkpoint, state.perk);
   state.safeSpot = { ...state.checkpoint };
+  state.holdSteps = RESPAWN_PAUSE_STEPS;
+  state.walkDir = 1;
   state.hearts = 3;
   state.lives = 1;
   state.deathReason = null;
@@ -112,7 +118,7 @@ function spawnParticle(
 }
 
 // Solid ground this far to both sides, so a rescue never drops the player on a ledge edge.
-const SAFE_MARGIN = 24;
+const SAFE_MARGIN = 64;
 
 function rememberSafeSpot(state: GameState): void {
   const p = state.player;
@@ -130,8 +136,28 @@ function rescueFromPit(state: GameState, events: EngineEvent[]): void {
   state.tookDamage = true;
   state.player = { ...createPlayer(state.safeSpot, state.perk), shield: false, inv: INVULN_HURT };
   state.chaser.x = Math.min(state.chaser.x, state.safeSpot.x - PIT_CHASER_GAP);
+  state.holdSteps = RESPAWN_PAUSE_STEPS;
+  state.walkDir = 1;
   state.shake = 10;
   events.push({ type: 'hurt', x: state.safeSpot.x, y: state.safeSpot.y });
+}
+
+/** Turns around at the boss arena walls, so the hero can keep going after the boss. */
+function steerWalk(state: GameState): void {
+  const b = state.level.boss;
+  const p = state.player;
+  if (!b?.active || b.dead) state.walkDir = 1;
+  else if (p.x + p.w >= b.barC * TILE_SIZE - 2) state.walkDir = -1;
+  else if (p.x <= (b.gateC + 1) * TILE_SIZE + 2) state.walkDir = 1;
+}
+
+/** The player only presses jump; the walking is added here. */
+function autoWalk(state: GameState, input: GameInput): GameInput {
+  if (input.jumpJustPressed) state.started = true;
+  const walking = state.started && state.holdSteps === 0;
+  if (state.holdSteps > 0) state.holdSteps--;
+  steerWalk(state);
+  return { ...input, left: walking && state.walkDir < 0, right: walking && state.walkDir > 0 };
 }
 
 export function stepFixed(
@@ -194,8 +220,12 @@ export function stepFixed(
 
   if (state.mode !== 'play') return;
 
-  state.lvTime++;
-  state.runTime++;
+  const walkInput = autoWalk(state, input);
+  // Nothing chases and no time counts until the player starts.
+  if (state.started) {
+    state.lvTime++;
+    state.runTime++;
+  }
   const p = state.player;
   const spawner = (x: number, y: number, kind: 'bubble' | 'spark' | 'puff', col: string, count: number) =>
     spawnParticle(state, x, y, kind, col, count);
@@ -204,7 +234,7 @@ export function stepFixed(
     p,
     state.level,
     state.perk,
-    input,
+    walkInput,
     state.tick,
     events,
     () => {

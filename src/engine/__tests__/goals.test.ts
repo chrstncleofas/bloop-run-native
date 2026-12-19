@@ -20,8 +20,8 @@ describe('rateRun', () => {
 });
 
 describe('tutorialHint', () => {
-  it('teaches walk, jump, then bubble jump, and then stays quiet', () => {
-    expect(tutorialHint(0, 0)).toContain('WALK');
+  it('teaches jump, then bubble jump, and then stays quiet', () => {
+    expect(tutorialHint(0, 0)).toContain('HOLD');
     expect(tutorialHint(0, 200)).toContain('JUMP');
     expect(tutorialHint(0, 600)).toContain('BUBBLE');
     expect(tutorialHint(0, 900)).toBeNull();

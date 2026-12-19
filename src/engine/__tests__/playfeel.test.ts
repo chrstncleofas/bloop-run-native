@@ -1,4 +1,4 @@
-import { TILE_SIZE } from '@/content/tuning';
+import { RESPAWN_PAUSE_STEPS, TILE_SIZE } from '@/content/tuning';
 import { buildLevel } from '@/engine/levelGen';
 import { createGameState, stepFixed, stepGame } from '@/engine/step';
 import type { GameInput } from '@/engine/types';
@@ -97,10 +97,87 @@ describe('water', () => {
     for (let i = 0; i < 30; i++) stepFixed(state, { ...still(), jump: true }, []);
     expect(state.player.y).toBeLessThan(START_Y - 2 * TILE_SIZE);
   });
+});
 
-  it('dives to the floor much faster while down is held', () => {
-    const state = swimmer(0);
-    for (let i = 0; i < 70; i++) stepFixed(state, { ...still(), down: true }, []);
-    expect(state.player.onGround).toBe(true);
+describe('auto walk', () => {
+  const run = (state: ReturnType<typeof newState>, steps: number) => {
+    for (let i = 0; i < steps; i++) stepFixed(state, still(), []);
+  };
+
+  it('stands still until the first jump, then walks on its own', () => {
+    const state = newState();
+    run(state, 120);
+    const startX = state.player.x;
+    expect(state.lvTime).toBe(0);
+    expect(startX).toBe(state.level.spawn.x);
+
+    stepFixed(state, press(), []);
+    run(state, 60);
+    expect(state.player.x).toBeGreaterThan(startX + 2 * TILE_SIZE);
+  });
+
+  it('waits a moment after a pit fall before walking again', () => {
+    const state = newState();
+    run(state, 30);
+    stepFixed(state, press(), []);
+    state.player.y = 2000;
+    run(state, 1);
+    const x = state.player.x;
+    run(state, RESPAWN_PAUSE_STEPS);
+    expect(state.player.x).toBe(x);
+    run(state, 30);
+    expect(state.player.x).toBeGreaterThan(x);
+  });
+
+  it('turns around inside the boss arena', () => {
+    const state = createGameState(buildLevel(2), 2, 'none');
+    const boss = state.level.boss!;
+    boss.active = true;
+    boss.intro = 10000;
+    state.started = true;
+    state.player.x = boss.barC * TILE_SIZE - state.player.w - 1;
+    run(state, 1);
+    expect(state.walkDir).toBe(-1);
+  });
+});
+
+describe('every stage can be finished with jump alone', () => {
+  // Searches over when to press and how long to hold. Hazards and the chaser are
+  // switched off: the question is whether walls and pits can be passed without steering.
+  const solve = (index: number) => {
+    const start = createGameState(buildLevel(index), index, 'none');
+    start.chaser.v = 0;
+    const seen = new Set<string>();
+    const open = [start];
+    let best = 0;
+    for (let tries = 0; open.length > 0 && tries < 60000; tries++) {
+      const node = open.pop()!;
+      for (const action of ['hold', 'press', 'none'] as const) {
+        const state = structuredClone(node);
+        for (let i = 0; i < 6 && state.mode === 'play'; i++) {
+          state.player.inv = 2;
+          const justPressed = i === 0 && (action === 'press' || !state.started);
+          const jump = action !== 'none';
+          stepFixed(state, { left: false, right: false, jump, jumpJustPressed: justPressed }, []);
+        }
+        const p = state.player;
+        if (state.mode === 'clear') return { cleared: true, reached: 100 };
+        if (state.mode !== 'play' || state.hearts < 3) continue;
+        const b = state.level.boss;
+        const key = [
+          Math.round(p.x / 6), Math.round(p.y / 6), Math.round(p.vy), p.onGround, p.canBurst,
+          state.walkDir, b?.active ? `${b.hp}:${Math.round(b.x / 24)}` : '',
+        ].join();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        best = Math.max(best, p.x);
+        open.push(state);
+      }
+    }
+    return { cleared: false, reached: Math.round((best / start.level.goalX) * 100) };
+  };
+
+  it.each([0, 1, 2])('stage %i', (index) => {
+    expect(solve(index)).toEqual({ cleared: true, reached: 100 });
   });
 });

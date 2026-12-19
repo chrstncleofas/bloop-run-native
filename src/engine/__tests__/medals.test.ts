@@ -27,6 +27,7 @@ describe('medals survive a checkpoint retry honestly', () => {
 
   it('keeps counting run time across a checkpoint retry', () => {
     const state = newState();
+    state.started = true;
     for (let i = 0; i < 30; i++) stepFixed(state, { ...idle }, []);
     const before = state.runTime;
     expect(before).toBeGreaterThan(0);

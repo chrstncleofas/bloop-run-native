@@ -135,20 +135,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
     right: false,
     jump: false,
     jumpJustPressed: false,
-    down: false,
   });
-
-  const handleLeftChange = useCallback((pressed: boolean) => {
-    inputRef.current.left = pressed;
-  }, []);
-
-  const handleRightChange = useCallback((pressed: boolean) => {
-    inputRef.current.right = pressed;
-  }, []);
-
-  const handleDownChange = useCallback((pressed: boolean) => {
-    inputRef.current.down = pressed;
-  }, []);
 
   const handleJumpChange = useCallback((pressed: boolean) => {
     if (pressed && !inputRef.current.jump) {
@@ -165,7 +152,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
     progress: 0,
     bossActive: false,
     bossHp: 3,
-    banner: `STAGE ${levelIndex + 1}: ${buildLevel(levelIndex).cfg.name.toUpperCase()}`,
+    banner: 'PRESS JUMP TO START',
     deathReason: null,
     hasCheckpoint: false,
     clearSeconds: 0,
@@ -195,28 +182,19 @@ export default function GameView({ levelIndex }: GameViewProps) {
   );
 
   const clearInputs = useCallback(() => {
-    inputRef.current.left = false;
-    inputRef.current.right = false;
     inputRef.current.jump = false;
     inputRef.current.jumpJustPressed = false;
-    inputRef.current.down = false;
   }, []);
 
   // Optional keyboard controls on Web for browser testing
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') handleLeftChange(true);
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') handleRightChange(true);
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleJumpChange(true);
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') handleDownChange(true);
       if (e.code === 'KeyP' && gameStateRef.current.mode === 'play') setPaused((p) => !p);
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') handleLeftChange(false);
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') handleRightChange(false);
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleJumpChange(false);
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') handleDownChange(false);
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
@@ -224,7 +202,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [handleLeftChange, handleRightChange, handleJumpChange, handleDownChange]);
+  }, [handleJumpChange]);
 
   // Pause on app background
   useEffect(() => {
@@ -285,7 +263,9 @@ export default function GameView({ levelIndex }: GameViewProps) {
         const bHp = state.level.boss?.hp ?? 0;
 
         let banner: string | null = null;
-        if (state.lvTime < 110) {
+        if (!state.started) {
+          banner = 'PRESS JUMP TO START';
+        } else if (state.lvTime < 110) {
           banner = `STAGE ${levelIndex + 1}: ${state.level.cfg.name.toUpperCase()}`;
         } else if (
           state.lvTime >= state.level.cfg.chaseDelay &&
@@ -382,10 +362,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
 
       {hud.mode === 'play' && !paused && (
         <TouchControls
-          onLeftChange={handleLeftChange}
-          onRightChange={handleRightChange}
           onJumpChange={handleJumpChange}
-          onDownChange={handleDownChange}
         />
       )}
 
@@ -451,7 +428,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
           <Text style={styles.modalTitle}>PAUSED</Text>
           {showKeyboardHint && (
             <Text style={styles.controlsHint}>
-              Move: Arrow Keys / A, D   •   Jump / Swim: Space / W (twice = bubble jump)   •   Pause: P
+              Jump / Swim: Space / W (twice = bubble jump)   •   Pause: P
             </Text>
           )}
           <View style={styles.modalRow}>
@@ -475,7 +452,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
                   progress: 0,
                   bossActive: false,
                   bossHp: 3,
-                  banner: `STAGE ${levelIndex + 1}: ${gameStateRef.current.level.cfg.name.toUpperCase()}`,
+                  banner: 'PRESS JUMP TO START',
                   deathReason: null,
                   hasCheckpoint: false,
                   clearSeconds: 0,
@@ -570,7 +547,7 @@ export default function GameView({ levelIndex }: GameViewProps) {
                   progress: 0,
                   bossActive: false,
                   bossHp: 3,
-                  banner: `STAGE ${levelIndex + 1}: ${gameStateRef.current.level.cfg.name.toUpperCase()}`,
+                  banner: 'PRESS JUMP TO START',
                   deathReason: null,
                   hasCheckpoint: false,
                   clearSeconds: 0,

@@ -43,8 +43,6 @@ export interface GameInput {
   right: boolean;
   jump: boolean;
   jumpJustPressed: boolean;
-  /** Dive in water, drop faster in the air. */
-  down?: boolean;
 }
 
 export interface WaterZone {
@@ -232,6 +230,12 @@ export interface GameState {
   safeSpot: { x: number; y: number };
   combo: number;
   lastPearlTick: number;
+  /** The first jump press starts the walk and the clock. */
+  started: boolean;
+  /** Steps left to stand still after a respawn. */
+  holdSteps: number;
+  /** Which way the hero walks on its own. Only the boss arena turns it around. */
+  walkDir: 1 | -1;
   checkpoint: { x: number; y: number };
   mode: PlayMode;
   modeSteps: number;

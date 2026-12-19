@@ -30,8 +30,8 @@ function encodePng(w, h, rgba) {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(w, 0);
   ihdr.writeUInt32BE(h, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -77,8 +77,7 @@ function createCanvas(w, h) {
     const y1 = Math.ceil(cy + rad + 1);
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
-        const d = Math.hypot(x - cx, y - cy);
-        if (d <= rad) setPx(x, y, r, g, b, a);
+        if (Math.hypot(x - cx, y - cy) <= rad) setPx(x, y, r, g, b, a);
       }
     }
   };
@@ -91,43 +90,127 @@ function createCanvas(w, h) {
       }
     }
   };
-  return { buf, fillBg, fillCircle, fillRoundRect };
+  const fillLine = (x0, y0, x1, y1, thickness, r, g, b, a = 255) => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      fillCircle(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, thickness / 2, r, g, b, a);
+    }
+  };
+  return { buf, fillBg, fillCircle, fillRoundRect, fillLine };
 }
 
-function drawBloop(c, size, monochrome = false) {
+function drawSpongeBob(c, size, monochrome = false) {
   const s = size / 1024;
-  // Antenna glow & bulb
-  c.fillCircle(560 * s, 210 * s, 56 * s, monochrome ? 255 : 255, monochrome ? 255 : 242, monochrome ? 255 : 122, monochrome ? 255 : 110);
-  c.fillCircle(560 * s, 210 * s, 28 * s, monochrome ? 255 : 255, monochrome ? 255 : 242, monochrome ? 255 : 122, 255);
-  // Antenna stalk
-  c.fillRoundRect(500 * s, 225 * s, 22 * s, 110 * s, 10 * s, monochrome ? 255 : 63, monochrome ? 255 : 185, monochrome ? 255 : 138);
-  // Body
-  c.fillRoundRect(292 * s, 310 * s, 440 * s, 460 * s, 180 * s, monochrome ? 255 : 111, monochrome ? 255 : 227, monochrome ? 255 : 176);
-  if (!monochrome) {
-    // Belly
-    c.fillRoundRect(370 * s, 560 * s, 284 * s, 150 * s, 75 * s, 201, 247, 227);
-    // Scarf
-    c.fillRoundRect(302 * s, 520 * s, 420 * s, 56 * s, 18 * s, 232, 67, 79);
-    // Eyes
-    c.fillCircle(440 * s, 440 * s, 58 * s, 255, 255, 255);
-    c.fillCircle(595 * s, 440 * s, 58 * s, 255, 255, 255);
-    c.fillCircle(456 * s, 442 * s, 28 * s, 20, 48, 74);
-    c.fillCircle(611 * s, 442 * s, 28 * s, 20, 48, 74);
-    c.fillCircle(466 * s, 428 * s, 10 * s, 255, 255, 255);
-    c.fillCircle(621 * s, 428 * s, 10 * s, 255, 255, 255);
+  if (monochrome) {
+    c.fillRoundRect(272 * s, 210 * s, 480 * s, 510 * s, 44 * s, 255, 255, 255);
+    c.fillLine(272 * s, 500 * s, 170 * s, 570 * s, 36 * s, 255, 255, 255);
+    c.fillLine(752 * s, 500 * s, 854 * s, 570 * s, 36 * s, 255, 255, 255);
+    c.fillLine(410 * s, 720 * s, 410 * s, 830 * s, 38 * s, 255, 255, 255);
+    c.fillLine(614 * s, 720 * s, 614 * s, 830 * s, 38 * s, 255, 255, 255);
+    c.fillRoundRect(330 * s, 805 * s, 120 * s, 58 * s, 28 * s, 255, 255, 255);
+    c.fillRoundRect(574 * s, 805 * s, 120 * s, 58 * s, 28 * s, 255, 255, 255);
+    return;
   }
+
+  // Arms + hands with dark outline
+  c.fillLine(280 * s, 495 * s, 180 * s, 565 * s, 42 * s, 17, 24, 39);
+  c.fillLine(280 * s, 495 * s, 180 * s, 565 * s, 24 * s, 255, 233, 59);
+  c.fillCircle(176 * s, 568 * s, 30 * s, 17, 24, 39);
+  c.fillCircle(176 * s, 568 * s, 20 * s, 255, 233, 59);
+
+  c.fillLine(744 * s, 495 * s, 844 * s, 565 * s, 42 * s, 17, 24, 39);
+  c.fillLine(744 * s, 495 * s, 844 * s, 565 * s, 24 * s, 255, 233, 59);
+  c.fillCircle(848 * s, 568 * s, 30 * s, 17, 24, 39);
+  c.fillCircle(848 * s, 568 * s, 20 * s, 255, 233, 59);
+
+  // Legs + socks + shoes
+  c.fillLine(410 * s, 705 * s, 410 * s, 820 * s, 44 * s, 17, 24, 39);
+  c.fillLine(410 * s, 705 * s, 410 * s, 820 * s, 24 * s, 255, 233, 59);
+  c.fillLine(614 * s, 705 * s, 614 * s, 820 * s, 44 * s, 17, 24, 39);
+  c.fillLine(614 * s, 705 * s, 614 * s, 820 * s, 24 * s, 255, 233, 59);
+
+  c.fillRoundRect(390 * s, 765 * s, 40 * s, 36 * s, 6 * s, 255, 255, 255);
+  c.fillRoundRect(594 * s, 765 * s, 40 * s, 36 * s, 6 * s, 255, 255, 255);
+
+  c.fillRoundRect(320 * s, 796 * s, 130 * s, 64 * s, 30 * s, 17, 24, 39);
+  c.fillRoundRect(574 * s, 796 * s, 130 * s, 64 * s, 30 * s, 17, 24, 39);
+  c.fillCircle(356 * s, 820 * s, 14 * s, 255, 255, 255);
+  c.fillCircle(610 * s, 820 * s, 14 * s, 255, 255, 255);
+
+  // Sponge body outline + wavy yellow sponge
+  c.fillRoundRect(256 * s, 200 * s, 512 * s, 526 * s, 46 * s, 17, 24, 39);
+  for (const bx of [325, 420, 512, 604, 699]) {
+    c.fillCircle(bx * s, 214 * s, 48 * s, 17, 24, 39);
+  }
+  for (const by of [280, 380, 480]) {
+    c.fillCircle(266 * s, by * s, 40 * s, 17, 24, 39);
+    c.fillCircle(758 * s, by * s, 40 * s, 17, 24, 39);
+  }
+
+  // Yellow body fill
+  c.fillRoundRect(274 * s, 218 * s, 476 * s, 490 * s, 36 * s, 255, 233, 59);
+  for (const bx of [325, 420, 512, 604, 699]) {
+    c.fillCircle(bx * s, 218 * s, 34 * s, 255, 233, 59);
+  }
+  for (const by of [280, 380, 480]) {
+    c.fillCircle(272 * s, by * s, 26 * s, 255, 233, 59);
+    c.fillCircle(752 * s, by * s, 26 * s, 255, 233, 59);
+  }
+  // Right-side cel shade
+  c.fillRoundRect(686 * s, 236 * s, 56 * s, 310 * s, 18 * s, 214, 186, 21, 140);
+
+  // Olive sponge pores
+  c.fillCircle(335 * s, 285 * s, 24 * s, 181, 184, 24);
+  c.fillCircle(685 * s, 315 * s, 20 * s, 181, 184, 24);
+  c.fillCircle(328 * s, 495 * s, 18 * s, 181, 184, 24);
+  c.fillCircle(676 * s, 485 * s, 22 * s, 181, 184, 24);
+
+  // White shirt + brown square pants + red tie
+  c.fillRoundRect(274 * s, 550 * s, 476 * s, 158 * s, 10 * s, 17, 24, 39);
+  c.fillRoundRect(274 * s, 560 * s, 476 * s, 64 * s, 4 * s, 255, 255, 255);
+  c.fillRoundRect(274 * s, 628 * s, 476 * s, 80 * s, 10 * s, 124, 74, 29);
+  // Red tie
+  c.fillLine(512 * s, 564 * s, 512 * s, 658 * s, 46 * s, 17, 24, 39);
+  c.fillLine(512 * s, 568 * s, 512 * s, 654 * s, 30 * s, 229, 57, 43);
+  c.fillCircle(512 * s, 652 * s, 22 * s, 229, 57, 43);
+
+  // Eyelashes
+  for (const ex of [375, 422, 468, 556, 602, 649]) {
+    c.fillLine(ex * s, 295 * s, ex * s, 245 * s, 18 * s, 17, 24, 39);
+  }
+
+  // Big eyes
+  for (const ex of [422, 602]) {
+    c.fillCircle(ex * s, 370 * s, 90 * s, 17, 24, 39);
+    c.fillCircle(ex * s, 370 * s, 74 * s, 255, 255, 255);
+    c.fillCircle((ex + 10) * s, 372 * s, 38 * s, 33, 150, 243);
+    c.fillCircle((ex + 10) * s, 372 * s, 18 * s, 17, 24, 39);
+    c.fillCircle((ex + 22) * s, 354 * s, 13 * s, 255, 255, 255);
+  }
+
+  // Rosy cheeks
+  c.fillCircle(320 * s, 448 * s, 28 * s, 255, 122, 162, 170);
+  c.fillCircle(704 * s, 448 * s, 28 * s, 255, 122, 162, 170);
+
+  // Smile + buck teeth
+  c.fillRoundRect(410 * s, 480 * s, 204 * s, 36 * s, 18 * s, 17, 24, 39);
+  c.fillRoundRect(458 * s, 496 * s, 46 * s, 46 * s, 8 * s, 17, 24, 39);
+  c.fillRoundRect(520 * s, 496 * s, 46 * s, 46 * s, 8 * s, 17, 24, 39);
+  c.fillRoundRect(465 * s, 500 * s, 32 * s, 36 * s, 4 * s, 255, 255, 255);
+  c.fillRoundRect(527 * s, 500 * s, 32 * s, 36 * s, 4 * s, 255, 255, 255);
 }
 
 // 1. icon.png (1024x1024)
 {
   const c = createCanvas(1024, 1024);
   c.fillBg((_, y) => [
-    Math.round(47 * (1 - y) + 6 * y),
-    Math.round(184 * (1 - y) + 40 * y),
-    Math.round(230 * (1 - y) + 74 * y),
+    Math.round(40 * (1 - y) + 6 * y),
+    Math.round(184 * (1 - y) + 52 * y),
+    Math.round(230 * (1 - y) + 105 * y),
     255,
   ]);
-  drawBloop(c, 1024);
+  drawSpongeBob(c, 1024);
   fs.writeFileSync(path.join(OUT, 'icon.png'), encodePng(1024, 1024, c.buf));
 }
 
@@ -135,9 +218,9 @@ function drawBloop(c, size, monochrome = false) {
 {
   const c = createCanvas(1024, 1024);
   c.fillBg((_, y) => [
-    Math.round(35 * (1 - y) + 6 * y),
-    Math.round(150 * (1 - y) + 40 * y),
-    Math.round(210 * (1 - y) + 74 * y),
+    Math.round(40 * (1 - y) + 6 * y),
+    Math.round(184 * (1 - y) + 52 * y),
+    Math.round(230 * (1 - y) + 105 * y),
     255,
   ]);
   fs.writeFileSync(path.join(OUT, 'android-icon-background.png'), encodePng(1024, 1024, c.buf));
@@ -147,7 +230,7 @@ function drawBloop(c, size, monochrome = false) {
 {
   const c = createCanvas(1024, 1024);
   c.fillBg(() => [0, 0, 0, 0]);
-  drawBloop(c, 1024);
+  drawSpongeBob(c, 1024);
   fs.writeFileSync(path.join(OUT, 'android-icon-foreground.png'), encodePng(1024, 1024, c.buf));
 }
 
@@ -155,7 +238,7 @@ function drawBloop(c, size, monochrome = false) {
 {
   const c = createCanvas(1024, 1024);
   c.fillBg(() => [0, 0, 0, 0]);
-  drawBloop(c, 1024, true);
+  drawSpongeBob(c, 1024, true);
   fs.writeFileSync(path.join(OUT, 'android-icon-monochrome.png'), encodePng(1024, 1024, c.buf));
 }
 
@@ -163,16 +246,16 @@ function drawBloop(c, size, monochrome = false) {
 {
   const c = createCanvas(512, 512);
   c.fillBg(() => [0, 0, 0, 0]);
-  drawBloop(c, 512);
+  drawSpongeBob(c, 512);
   fs.writeFileSync(path.join(OUT, 'splash-icon.png'), encodePng(512, 512, c.buf));
 }
 
 // 6. favicon.png (64x64)
 {
   const c = createCanvas(64, 64);
-  c.fillBg(() => [6, 40, 74, 255]);
-  drawBloop(c, 64);
+  c.fillBg(() => [16, 115, 179, 255]);
+  drawSpongeBob(c, 64);
   fs.writeFileSync(path.join(OUT, 'favicon.png'), encodePng(64, 64, c.buf));
 }
 
-console.log('Generated all Bloop Run icon and splash PNG assets');
+console.log('Generated all SpongeBob Run icon and splash PNG assets');
